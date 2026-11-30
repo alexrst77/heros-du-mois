@@ -684,7 +684,7 @@ async function historique(email, btn) {
     <div class="acts" style="margin:8px 0"><button class="btn" onclick="voirCompte('${esc(email)}')">👁️ Voir son compte</button> <button class="btn" onclick="emailClient('${esc(email)}',this)">✏️ Corriger son e-mail</button> <button class="btn" onclick="lienMailClient('${esc(email)}',this)">🔑 Lui envoyer un lien de connexion</button> <button class="btn" onclick="lienConnexion('${esc(email)}',this)">📋 Lien à copier</button></div><div id="lienCx"></div>
     <h4 style="margin:14px 0 6px">Commandes</h4>${(j.commandes || []).length ? `<table>${j.commandes.map(o => `<tr><td>${quand(o.cree)}</td><td>${esc(o.titre || o.quoi)}${o.numero > 1 ? ' (livre ' + o.numero + ')' : ''}</td><td>${esc(o.statut)}</td><td class="r">${o.montant ? eur(o.montant) : ''}</td></tr>`).join('')}</table>` : '<p class="meta">Aucune commande.</p>'}
     ${groupes(j.commandes).length ? `<h4 style="margin:14px 0 6px">Renvoyer un e-mail</h4><table>${groupes(j.commandes).map(g => `<tr><td>${quand(g.cree)}</td><td>${esc(g.nom)}</td>
-      <td class="r" style="white-space:nowrap"><button class="btn" onclick="renvoi('${g.id}','mail-confirmation',this)">📧 Confirmation</button> <button class="btn" onclick="renvoi('${g.id}','mail-pret',this)">📚 Livres prêts</button> <button class="btn" onclick="renvoi('${g.id}','mail-expedition',this)">📦 Expédition + suivi</button></td></tr>`).join('')}</table>` : ''}
+      <td class="r" style="white-space:nowrap"><button class="btn" onclick="renvoi('${g.id}','mail-confirmation',this)">📧 Confirmation</button> <button class="btn" onclick="renvoi('${g.id}','mail-pret',this)">📚 Livres prêts</button> <button class="btn" onclick="renvoi('${g.id}','mail-expedition',this)">📦 Expédition + suivi</button> <button class="btn" onclick="lienAvis('${g.id}',this)">⭐ Lien d'avis</button></td></tr>`).join('')}</table>` : ''}
     <h4 style="margin:14px 0 6px">E-mails reçus</h4>${tous.length ? `<table>${tous.map(ligneMail).join('')}</table>` : '<p class="meta">Aucun e-mail enregistré pour cette adresse.</p>'}
     <p class="meta">${j.suivi_actif ? '✅ Remis = accepté par sa boîte mail · 👀 Ouvert = affiché (certaines messageries, comme Apple Mail, l\'indiquent même sans lecture) · ❌ = non reçu. Suivi lu chez Brevo.' : 'Envoi sans Brevo : seul « envoyé » est connu.'} Le contenu des e-mails n'est pas gardé.</p>
     ${(j.anciens || []).some(m => m.erreur) ? `<p class="meta" style="color:#B3261E">${esc(j.anciens.find(m => m.erreur).erreur)}</p>` : ''}
@@ -696,6 +696,15 @@ function groupes(cmds) {       // une ligne par commande (un pack de 3 livres = 
   const G = {};
   (cmds || []).forEach(o => { const k = o.origine || o.id; const g = G[k] || (G[k] = { id: k, cree: o.cree, titres: [], quoi: o.quoi }); if (o.titre) g.titres.push(o.titre); });
   return Object.values(G).map(g => Object.assign(g, { nom: g.quoi + (g.titres.length ? ' · ' + g.titres.join(', ') : '') }));
+}
+async function lienAvis(id, btn) {
+  btn.disabled = true;
+  const j = await (await fetch(`/admin/api/avis-lien/${id}${Q}`, { headers: H })).json().catch(() => ({}));
+  btn.disabled = false;
+  if (!j.lien) return toast('⚠️ Lien indisponible');
+  try { await navigator.clipboard.writeText(j.lien); toast('⭐ Lien d\'avis copié'); } catch (e) {}
+  document.getElementById('lienCx').innerHTML = `<p class="meta">${j.possible ? 'Lien d\'avis (personnel, sans limite de durée) à envoyer au client :' : '⚠️ La commande n\'est pas encore marquée expédiée : le lien ne marchera qu\'après.'}</p><input readonly style="width:100%" value="${esc(j.lien)}" onclick="this.select()">`;
+  document.getElementById('lienCx').scrollIntoView({ block: 'center' });
 }
 async function renvoi(id, action, btn) {
   if (!confirm(CONFIRM[action] || 'Envoyer ?')) return;
