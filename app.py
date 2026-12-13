@@ -498,6 +498,8 @@ import campagnes  # noqa: E402
 app.register_blueprint(campagnes.bp)
 import parcours  # noqa: E402  parcours « Créer son livre » : numérique d'abord, relié ensuite
 app.register_blueprint(parcours.bp)
+import porte  # noqa: E402  « Sa porte magique » : aperçu + liste d'attente, pas encore en vente
+app.register_blueprint(porte.bp)
 
 if __name__ == "__main__":
     print("Ouvre http://localhost:8000 dans ton navigateur" + ("" if os.getenv("OPENAI_API_KEY") else "  (pas de clé OpenAI : mode démo)"))

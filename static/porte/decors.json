@@ -1,0 +1,497 @@
+{
+"collections": [
+{
+"code": "FEE",
+"nom": "Princesses et féerie",
+"cover": "/static/porte/c/MD-FEE-cover.webp"
+},
+{
+"code": "DINO",
+"nom": "Dinosaures",
+"cover": "/static/porte/c/MD-DINO-cover.webp"
+},
+{
+"code": "SPA",
+"nom": "Espace",
+"cover": "/static/porte/c/MD-SPA-cover.webp"
+},
+{
+"code": "DRA",
+"nom": "Dragons et magie",
+"cover": "/static/porte/c/MD-DRA-cover.webp"
+},
+{
+"code": "ANI",
+"nom": "Animaux",
+"cover": "/static/porte/c/MD-ANI-cover.webp"
+},
+{
+"code": "HER",
+"nom": "Super-héros originaux",
+"cover": "/static/porte/c/MD-HER-cover.webp"
+},
+{
+"code": "ADV",
+"nom": "Aventures",
+"cover": "/static/porte/c/MD-ADV-cover.webp"
+},
+{
+"code": "VEH",
+"nom": "Véhicules",
+"cover": "/static/porte/c/MD-VEH-cover.webp"
+},
+{
+"code": "SAI",
+"nom": "Saisons et événements",
+"cover": "/static/porte/c/MD-SAI-cover.webp"
+},
+{
+"code": "ADO",
+"nom": "Adolescents et adultes",
+"cover": "/static/porte/c/MD-ADO-cover.webp"
+}
+],
+"produits": [
+{
+"id": "MD-FEE-001",
+"nom": "Château enchanté",
+"col": "FEE",
+"desc": "Un chemin de pierres mène à un château opalin, entre pétales-lanternes et jardins lavande. Le prénom peut être composé séparément dans un halo dans le ciel, selon le gabarit final.",
+"court": "Un chemin de pierres mène à un château opalin, entre pétales-lanternes et jardins lavande.",
+"zone": [
+0.24,
+0.15,
+0.52,
+0.11
+],
+"zoneLabel": "un halo dans le ciel",
+"img": "/static/porte/p/MD-FEE-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-FEE-001-mockup.webp",
+"/static/porte/m/MD-FEE-001-lifestyle.webp",
+"/static/porte/m/MD-FEE-001-before-after.webp"
+],
+"alt": "Un chemin de pierres mène à un château opalin, entre pétales-lanternes et jardins lavande.",
+"altMock": "Simulation : housse Château enchanté sur une porte fermée."
+},
+{
+"id": "MD-FEE-002",
+"nom": "Palais de cristal",
+"col": "FEE",
+"desc": "Un palais de cristal s’illumine au fond d’une grotte bleue. Des pierres scintillantes guident jusqu’à son entrée. Le prénom peut être ajouté séparément dans la partie haute du décor.",
+"court": "Un palais de cristal s’illumine au fond d’une grotte bleue. Des pierres scintillantes guident jusqu’à son entrée.",
+"zone": [
+0.25,
+0.075,
+0.5,
+0.075
+],
+"zoneLabel": "ciel sombre au-dessus du palais",
+"img": "/static/porte/p/MD-FEE-002-preview.webp",
+"mock": [
+"/static/porte/m/MD-FEE-002-mockup.webp",
+"/static/porte/m/MD-FEE-002-lifestyle.webp",
+"/static/porte/m/MD-FEE-002-before-after.webp"
+],
+"alt": "Un palais de cristal s’illumine au fond d’une grotte bleue. Des pierres scintillantes guident jusqu’à son entrée.",
+"altMock": "Simulation : le décor Palais de cristal recouvre une porte de chambre fermée."
+},
+{
+"id": "MD-FEE-010",
+"nom": "Palais sous les étoiles",
+"col": "FEE",
+"desc": "Une passerelle de pierre rose mène à un palais-observatoire au-dessus des nuages. Les coupoles de laiton et les fenêtres corail éclairent le chemin suspendu. Le prénom peut apparaître dans le ciel prune, sur une couche séparée.",
+"court": "Une passerelle de pierre rose mène à un palais-observatoire au-dessus des nuages.",
+"zone": [
+0.18,
+0.12,
+0.64,
+0.1
+],
+"zoneLabel": "ciel prune au-dessus des coupoles",
+"img": "/static/porte/p/MD-FEE-010-preview.webp",
+"mock": [
+"/static/porte/m/MD-FEE-010-mockup.webp",
+"/static/porte/m/MD-FEE-010-lifestyle.webp",
+"/static/porte/m/MD-FEE-010-before-after.webp"
+],
+"alt": "Passerelle rose au-dessus des nuages menant à un palais doré sous un ciel prune étoilé.",
+"altMock": "Simulation Palais sous les étoiles sur une porte fermée."
+},
+{
+"id": "MD-DINO-001",
+"nom": "T-Rex dans la jungle",
+"col": "DINO",
+"desc": "Au bout d’un sentier doré, un T-Rex curieux se penche au milieu des fougères et de la brume. Le prénom peut être composé séparément dans une pierre claire, selon le gabarit final.",
+"court": "Au bout d’un sentier doré, un T-Rex curieux se penche au milieu des fougères et de la brume.",
+"zone": [
+0.18,
+0.49,
+0.59,
+0.13
+],
+"zoneLabel": "une pierre claire",
+"img": "/static/porte/p/MD-DINO-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-DINO-001-mockup.webp",
+"/static/porte/m/MD-DINO-001-lifestyle.webp",
+"/static/porte/m/MD-DINO-001-before-after.webp"
+],
+"alt": "Au bout d’un sentier doré, un T-Rex curieux se penche au milieu des fougères et de la brume.",
+"altMock": "Simulation : housse T-Rex dans la jungle sur une porte fermée."
+},
+{
+"id": "MD-DINO-002",
+"nom": "Vallée préhistorique",
+"col": "DINO",
+"desc": "Trois dinosaures à crête longent une rivière, entre fougères géantes et arches de pierre. Le prénom peut être ajouté séparément dans la partie haute du décor.",
+"court": "Trois dinosaures à crête longent une rivière, entre fougères géantes et arches de pierre.",
+"zone": [
+0.24,
+0.105,
+0.52,
+0.085
+],
+"zoneLabel": "ciel dégagé entre les fougères",
+"img": "/static/porte/p/MD-DINO-002-preview.webp",
+"mock": [
+"/static/porte/m/MD-DINO-002-mockup.webp",
+"/static/porte/m/MD-DINO-002-lifestyle.webp",
+"/static/porte/m/MD-DINO-002-before-after.webp"
+],
+"alt": "Trois dinosaures à crête longent une rivière, entre fougères géantes et arches de pierre.",
+"altMock": "Simulation : le décor Vallée préhistorique recouvre une porte de chambre fermée."
+},
+{
+"id": "MD-SPA-001",
+"nom": "Cockpit de vaisseau spatial",
+"col": "SPA",
+"desc": "Depuis le cockpit, l’horizon s’ouvre sur une planète violette aux anneaux lumineux. Le prénom peut être composé séparément dans un panneau dépoli vierge, selon le gabarit final.",
+"court": "Depuis le cockpit, l’horizon s’ouvre sur une planète violette aux anneaux lumineux.",
+"zone": [
+0.17,
+0.23,
+0.66,
+0.08
+],
+"zoneLabel": "un panneau dépoli vierge",
+"img": "/static/porte/p/MD-SPA-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-SPA-001-mockup.webp",
+"/static/porte/m/MD-SPA-001-lifestyle.webp",
+"/static/porte/m/MD-SPA-001-before-after.webp"
+],
+"alt": "Depuis le cockpit, l’horizon s’ouvre sur une planète violette aux anneaux lumineux.",
+"altMock": "Simulation : housse Cockpit de vaisseau spatial sur une porte fermée."
+},
+{
+"id": "MD-SPA-007",
+"nom": "Portail intergalactique",
+"col": "SPA",
+"desc": "Un portail ovale ouvre sur une galaxie en spirale et une planète aux anneaux cuivrés. Le prénom peut être ajouté séparément dans la partie haute du décor.",
+"court": "Un portail ovale ouvre sur une galaxie en spirale et une planète aux anneaux cuivrés.",
+"zone": [
+0.23,
+0.063,
+0.54,
+0.1
+],
+"zoneLabel": "ciel sombre au-dessus du portail",
+"img": "/static/porte/p/MD-SPA-007-preview.webp",
+"mock": [
+"/static/porte/m/MD-SPA-007-mockup.webp",
+"/static/porte/m/MD-SPA-007-lifestyle.webp",
+"/static/porte/m/MD-SPA-007-before-after.webp"
+],
+"alt": "Un portail ovale ouvre sur une galaxie en spirale et une planète aux anneaux cuivrés.",
+"altMock": "Simulation : le décor Portail intergalactique recouvre une porte de chambre fermée."
+},
+{
+"id": "MD-DRA-001",
+"nom": "Dragon protecteur",
+"col": "DRA",
+"desc": "Un dragon paisible veille sur un pont forestier où percent des traits de lumière ambrée. Le prénom peut être composé séparément dans une trouée lumineuse, selon le gabarit final.",
+"court": "Un dragon paisible veille sur un pont forestier où percent des traits de lumière ambrée.",
+"zone": [
+0.22,
+0.13,
+0.56,
+0.11
+],
+"zoneLabel": "une trouée lumineuse",
+"img": "/static/porte/p/MD-DRA-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-DRA-001-mockup.webp",
+"/static/porte/m/MD-DRA-001-lifestyle.webp",
+"/static/porte/m/MD-DRA-001-before-after.webp"
+],
+"alt": "Un dragon paisible veille sur un pont forestier où percent des traits de lumière ambrée.",
+"altMock": "Simulation : housse Dragon protecteur sur une porte fermée."
+},
+{
+"id": "MD-DRA-002",
+"nom": "Dragon de feu",
+"col": "DRA",
+"desc": "Un dragon de givre veille sur un pont de glace éclairé par les aurores polaires. Du premier plan à la caverne, le chemin sinueux crée une impression de profondeur. Le prénom peut être ajouté séparément dans la pénombre au-dessus du dragon, à confirmer après réception du gabarit.",
+"court": "Un dragon de givre veille sur un pont de glace éclairé par les aurores polaires.",
+"zone": [
+0.23,
+0.14,
+0.54,
+0.07
+],
+"zoneLabel": "ciel indigo avant le dragon",
+"img": "/static/porte/p/MD-DRA-002-preview.webp",
+"mock": [
+"/static/porte/m/MD-DRA-002-mockup.webp",
+"/static/porte/m/MD-DRA-002-lifestyle.webp",
+"/static/porte/m/MD-DRA-002-before-after.webp"
+],
+"alt": "Dragon bleu argenté aux ailes translucides dans une grotte de glace, au bout d’un pont sinueux sous l’aurore.",
+"altMock": "Simulation Dragon de glace sur une porte fermée."
+},
+{
+"id": "MD-ANI-001",
+"nom": "Renard dans une forêt enchantée",
+"col": "ANI",
+"desc": "Un renard roux suit des lanternes au milieu de champignons bleus et de fougères. Le prénom peut être composé séparément dans une enseigne vierge, selon le gabarit final.",
+"court": "Un renard roux suit des lanternes au milieu de champignons bleus et de fougères.",
+"zone": [
+0.12,
+0.12,
+0.76,
+0.1
+],
+"zoneLabel": "une enseigne vierge",
+"img": "/static/porte/p/MD-ANI-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-ANI-001-mockup.webp",
+"/static/porte/m/MD-ANI-001-lifestyle.webp",
+"/static/porte/m/MD-ANI-001-before-after.webp"
+],
+"alt": "Un renard roux suit des lanternes au milieu de champignons bleus et de fougères.",
+"altMock": "Simulation : housse Renard dans une forêt enchantée sur une porte fermée."
+},
+{
+"id": "MD-ANI-004",
+"nom": "Panda dans les bambous",
+"col": "ANI",
+"desc": "Un panda assis grignote du bambou au bord d’un sentier traversé de lumière dorée. Le prénom peut être ajouté séparément dans la partie haute du décor.",
+"court": "Un panda assis grignote du bambou au bord d’un sentier traversé de lumière dorée.",
+"zone": [
+0.27,
+0.11,
+0.46,
+0.075
+],
+"zoneLabel": "brume entre les bambous",
+"img": "/static/porte/p/MD-ANI-004-preview.webp",
+"mock": [
+"/static/porte/m/MD-ANI-004-mockup.webp",
+"/static/porte/m/MD-ANI-004-lifestyle.webp",
+"/static/porte/m/MD-ANI-004-before-after.webp"
+],
+"alt": "Un panda assis grignote du bambou au bord d’un sentier traversé de lumière dorée.",
+"altMock": "Simulation : le décor Panda dans les bambous recouvre une porte de chambre fermée."
+},
+{
+"id": "MD-HER-001",
+"nom": "Aurora Volt",
+"col": "HER",
+"desc": "Aurora Volt tisse une aurore au-dessus d’une cité-jardin, dans sa tenue corail et vert d’eau. Le prénom peut être composé séparément dans un halo d’aurore, selon le gabarit final.",
+"court": "Aurora Volt tisse une aurore au-dessus d’une cité-jardin, dans sa tenue corail et vert d’eau.",
+"zone": [
+0.18,
+0.085,
+0.64,
+0.08
+],
+"zoneLabel": "ciel dégagé en haut",
+"img": "/static/porte/p/MD-HER-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-HER-001-mockup.webp",
+"/static/porte/m/MD-HER-001-lifestyle.webp",
+"/static/porte/m/MD-HER-001-before-after.webp"
+],
+"alt": "Aurora Volt tisse une aurore au-dessus d’une cité-jardin, dans sa tenue corail et vert d’eau.",
+"altMock": "Simulation : housse Aurora Volt sur une porte fermée."
+},
+{
+"id": "MD-ADV-001",
+"nom": "Monde sous-marin",
+"col": "ADV",
+"desc": "Une tortue passe au-dessus d’une grotte sous-marine, entre coraux d’or et rayons de lumière bleue. Le prénom peut être composé séparément dans une dalle de roche pâle, selon le gabarit final.",
+"court": "Une tortue passe au-dessus d’une grotte sous-marine, entre coraux d’or et rayons de lumière bleue.",
+"zone": [
+0.16,
+0.13,
+0.58,
+0.11
+],
+"zoneLabel": "une dalle de roche pâle",
+"img": "/static/porte/p/MD-ADV-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-ADV-001-mockup.webp",
+"/static/porte/m/MD-ADV-001-lifestyle.webp",
+"/static/porte/m/MD-ADV-001-before-after.webp"
+],
+"alt": "Une tortue passe au-dessus d’une grotte sous-marine, entre coraux d’or et rayons de lumière bleue.",
+"altMock": "Simulation : housse Monde sous-marin sur une porte fermée."
+},
+{
+"id": "MD-ADV-007",
+"nom": "Grotte aux cristaux",
+"col": "ADV",
+"desc": "Un ruisseau traverse une grotte ambrée jusqu’à une ouverture bleue, entre roches et cristaux lumineux. Le prénom peut être ajouté séparément dans la partie haute du décor.",
+"court": "Un ruisseau traverse une grotte ambrée jusqu’à une ouverture bleue, entre roches et cristaux lumineux.",
+"zone": [
+0.23,
+0.105,
+0.52,
+0.082
+],
+"zoneLabel": "voûte ombragée",
+"img": "/static/porte/p/MD-ADV-007-preview.webp",
+"mock": [
+"/static/porte/m/MD-ADV-007-mockup.webp",
+"/static/porte/m/MD-ADV-007-lifestyle.webp",
+"/static/porte/m/MD-ADV-007-before-after.webp"
+],
+"alt": "Un ruisseau traverse une grotte ambrée jusqu’à une ouverture bleue, entre roches et cristaux lumineux.",
+"altMock": "Simulation : le décor Grotte aux cristaux recouvre une porte de chambre fermée."
+},
+{
+"id": "MD-ADV-008",
+"nom": "Sous-marin explorateur",
+"col": "ADV",
+"desc": "Un petit sous-marin doré plonge au milieu d’une forêt d’algues. Les phares éclairent les fonds marins. Le prénom peut apparaître dans la partie calme de l’eau, sur une couche séparée.",
+"court": "Un petit sous-marin doré plonge au milieu d’une forêt d’algues.",
+"zone": [
+0.24,
+0.15,
+0.52,
+0.085
+],
+"zoneLabel": "eau sombre dégagée au-dessus du sous-marin",
+"img": "/static/porte/p/MD-ADV-008-preview.webp",
+"mock": [
+"/static/porte/m/MD-ADV-008-mockup.webp",
+"/static/porte/m/MD-ADV-008-lifestyle.webp",
+"/static/porte/m/MD-ADV-008-before-after.webp"
+],
+"alt": "Sous-marin doré aux hublots ronds dans une forêt d’algues vertes, sous des rayons de lumière.",
+"altMock": "Simulation Sous-marin explorateur sur une porte fermée."
+},
+{
+"id": "MD-VEH-001",
+"nom": "Train magique",
+"col": "VEH",
+"desc": "Un train de laiton et de lilas contourne un viaduc alpin au lever du jour. Le prénom peut être composé séparément dans un pan de brume calme, selon le gabarit final.",
+"court": "Un train de laiton et de lilas contourne un viaduc alpin au lever du jour.",
+"zone": [
+0.18,
+0.085,
+0.64,
+0.08
+],
+"zoneLabel": "ciel dégagé en haut",
+"img": "/static/porte/p/MD-VEH-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-VEH-001-mockup.webp",
+"/static/porte/m/MD-VEH-001-lifestyle.webp",
+"/static/porte/m/MD-VEH-001-before-after.webp"
+],
+"alt": "Un train de laiton et de lilas contourne un viaduc alpin au lever du jour.",
+"altMock": "Simulation : housse Train magique sur une porte fermée."
+},
+{
+"id": "MD-VEH-002",
+"nom": "Voiture de course",
+"col": "VEH",
+"desc": "Un camion de pompiers rouge attend dans sa caserne au soleil levant. Les pavés et les reflets dorés donnent de la profondeur à la scène. Le prénom peut apparaître dans la zone ardoise sous les poutres.",
+"court": "Un camion de pompiers rouge attend dans sa caserne au soleil levant.",
+"zone": [
+0.23,
+0.175,
+0.54,
+0.078
+],
+"zoneLabel": "zone ardoise sous les poutres",
+"img": "/static/porte/p/MD-VEH-002-preview.webp",
+"mock": [
+"/static/porte/m/MD-VEH-002-mockup.webp",
+"/static/porte/m/MD-VEH-002-lifestyle.webp",
+"/static/porte/m/MD-VEH-002-before-after.webp"
+],
+"alt": "Camion de pompiers rouge à phares ronds dans une caserne aux pavés dorés.",
+"altMock": "Simulation Camion de pompiers sur une porte fermée."
+},
+{
+"id": "MD-SAI-001",
+"nom": "Atelier du Père Noël",
+"col": "SAI",
+"desc": "Des esprits de forêt fabriquent des jouets sous les lampes d’un atelier qui donne sur un village enneigé. Le prénom peut être composé séparément dans un panneau crème vierge, selon le gabarit final.",
+"court": "Des esprits de forêt fabriquent des jouets sous les lampes d’un atelier qui donne sur un village enneigé.",
+"zone": [
+0.17,
+0.11,
+0.66,
+0.095
+],
+"zoneLabel": "un panneau crème vierge",
+"img": "/static/porte/p/MD-SAI-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-SAI-001-mockup.webp",
+"/static/porte/m/MD-SAI-001-lifestyle.webp",
+"/static/porte/m/MD-SAI-001-before-after.webp"
+],
+"alt": "Des esprits de forêt fabriquent des jouets sous les lampes d’un atelier qui donne sur un village enneigé.",
+"altMock": "Simulation : housse Atelier du Père Noël sur une porte fermée."
+},
+{
+"id": "MD-ADO-001",
+"nom": "Ville futuriste",
+"col": "ADO",
+"desc": "Une rue futuriste se perd entre des tours élancées et des reflets cobalt et corail. Le prénom peut être composé séparément dans une zone de ciel brumeux, selon le gabarit final.",
+"court": "Une rue futuriste se perd entre des tours élancées et des reflets cobalt et corail.",
+"zone": [
+0.22,
+0.13,
+0.56,
+0.115
+],
+"zoneLabel": "une zone de ciel brumeux",
+"img": "/static/porte/p/MD-ADO-001-preview.webp",
+"mock": [
+"/static/porte/m/MD-ADO-001-mockup.webp",
+"/static/porte/m/MD-ADO-001-lifestyle.webp",
+"/static/porte/m/MD-ADO-001-before-after.webp"
+],
+"alt": "Une rue futuriste se perd entre des tours élancées et des reflets cobalt et corail.",
+"altMock": "Simulation : housse Ville futuriste sur une porte fermée."
+},
+{
+"id": "MD-ADO-003",
+"nom": "Paysage japonais",
+"col": "ADO",
+"desc": "Un sentier de pierre descend vers un lac japonais dans la brume, sous des érables rouge cuivre. Le prénom peut être ajouté séparément dans la partie haute du décor.",
+"court": "Un sentier de pierre descend vers un lac japonais dans la brume, sous des érables rouge cuivre.",
+"zone": [
+0.27,
+0.09,
+0.46,
+0.085
+],
+"zoneLabel": "ciel entre les branches",
+"img": "/static/porte/p/MD-ADO-003-preview.webp",
+"mock": [
+"/static/porte/m/MD-ADO-003-mockup.webp",
+"/static/porte/m/MD-ADO-003-lifestyle.webp",
+"/static/porte/m/MD-ADO-003-before-after.webp"
+],
+"alt": "Un sentier de pierre descend vers un lac japonais dans la brume, sous des érables rouge cuivre.",
+"altMock": "Simulation : le décor Paysage japonais recouvre une porte de chambre fermée."
+}
+],
+"masques": 80
+}

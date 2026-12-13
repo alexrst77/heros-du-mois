@@ -510,7 +510,7 @@ def pied():
     col = lambda t, l: f"<div><p class='pt'>{t}</p><ul>" + "".join(f'<li><a href="{u}">{escape(x)}</a></li>' for x, u in l) + "</ul></div>"
     return ("<footer class='pied'><div class='wrap'><div class='cols'>"
             + col("Découvrir", [("Créer son avatar", "/creer"), ("Feuilleter nos livres", "/#feuilleter"), ("Avis clients", "/avis-clients"), ("Tarifs", "/tarifs"),
-                                ("Comment c'est fait", "/#ia")])
+                                ("Comment c'est fait", "/#ia"), ("Sa porte magique (bientôt)", "/porte-magique")])
             + col("Occasions", [("Noël", "/livre-personnalise-noel"), ("Anniversaire", "/livre-anniversaire-personnalise"), ("Pâques", "/livre-paques-personnalise"),
                                 ("Grand frère, grande sœur", "/livre-grand-frere-grande-soeur"), ("Toutes les idées cadeaux", "/cadeau-personnalise-enfant")])
             + col("Inspiration", [("Idées d'histoires", "/idees-histoires"), ("Par âge", "/livre-personnalise-par-age"), ("Peur du noir, émotions", "/livre-emotions-enfant"),

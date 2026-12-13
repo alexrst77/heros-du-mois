@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sa porte magique – Mon Héros du Mois</title>
+<meta name="description" content="Une housse de porte illustrée avec le prénom de votre enfant : choisissez son monde et essayez-la sur la photo de votre porte. Bientôt disponible.">
+<meta name="robots" content="__ROBOTS__">
+<link rel="icon" type="image/png" href="/static/marque/favicon-64.png"><link rel="apple-touch-icon" href="/static/marque/apple-touch-icon.png">
+<meta name="theme-color" content="#2E1A6E">
+<link rel="stylesheet" href="/static/theme.css">
+<style>
+.top{background:#fff;border-bottom:2px solid var(--trait)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px}
+.top img{height:50px;width:auto}
+.bientot{display:inline-block;background:var(--luciole);color:var(--encre);border:2px solid var(--encre);border-radius:999px;padding:4px 12px;font:800 14px/1.3 var(--titre)}
+.sim{display:inline-block;font:700 12px/1.3 var(--texte);background:var(--encre);color:#fff;padding:3px 8px;border-radius:6px}
+h1{font:800 clamp(34px,5vw,56px)/1.05 var(--titre);margin:14px 0 12px;max-width:16ch}
+.lbl{font-weight:800;display:block;margin-bottom:8px}
+@media(max-width:420px){.top img{height:40px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in wrap"><a href="/" aria-label="Mon Héros du Mois, accueil"><img src="/static/marque/logo-h.webp" alt="Mon Héros du Mois" width="640" height="247"></a>
+<a class="btn petit" href="/creer">Créer son avatar</a></div></header>
+
+<style>
+.tete{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:44px 0 56px}
+.tete p{font-size:18px;color:var(--encre-2);max-width:34em}
+.tete .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.tete figure{margin:0;position:relative}
+.tete figure img{width:100%;height:auto;border-radius:22px;border:2.5px solid var(--encre);box-shadow:6px 6px 0 var(--rose)}
+.tete .sim{position:absolute;left:12px;bottom:12px}
+@media(max-width:800px){.tete{grid-template-columns:1fr;padding-top:24px}.tete figure{order:-1}}
+</style>
+<main>
+<section class="wrap tete">
+  <div>
+    <span class="bientot">Bientôt disponible</span>
+    <h1>Sa porte magique</h1>
+    <p>Une housse de porte en tissu illustrée, avec son prénom : la porte de sa chambre s'ouvre sur un château, une jungle de dinosaures ou un vaisseau spatial. Choisissez son monde et essayez-la sur la photo de votre porte.</p>
+    <div class="acts"><a class="btn" href="#mondes">Voir les mondes</a><a class="btn ghost" href="#prevenir">Être prévenu</a></div>
+  </div>
+  <figure id="heroFig"><img id="heroImg" src="/static/porte/m/MD-DINO-001-lifestyle.webp" alt="Chambre d'enfant, la porte habillée d'une jungle avec un T-Rex" width="1360" height="1050"><span class="sim">Simulation visuelle</span></figure>
+</section>
+
+<style>
+.covers{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px;margin-bottom:24px}
+.covers button{flex:none;width:120px;scroll-snap-align:start;border:2.5px solid var(--trait);border-radius:16px;padding:0;background:#fff;color:inherit;cursor:pointer;overflow:hidden;text-align:left;font:inherit}
+.covers button[aria-pressed=true]{border-color:var(--encre);box-shadow:3px 3px 0 var(--luciole)}
+.covers img,.covers .all{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
+.covers .all{display:grid;place-items:center;background:var(--nuit);color:var(--luciole);font:800 20px var(--titre)}
+.covers span{display:block;padding:6px 8px;font-size:13px;font-weight:800;line-height:1.25;min-height:3.2em}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.carte{background:#fff;border:2.5px solid var(--encre);border-radius:18px;overflow:hidden;cursor:pointer;padding:0;text-align:left;color:inherit;font:inherit;box-shadow:3px 3px 0 var(--trait)}
+.carte img{width:100%;height:auto;aspect-ratio:2/5;object-fit:cover;display:block}
+.carte b{display:block;padding:10px 12px 12px;font:800 17px/1.2 var(--titre)}
+.plus{display:flex;justify-content:center;margin-top:20px}
+@media(max-width:700px){.grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.carte img{aspect-ratio:4/5;object-position:center 30%}.carte b{font-size:15px;padding:8px 10px 10px}.covers button{width:92px}.covers span{font-size:12px}}
+</style>
+<section class="bloc" id="mondes" style="padding-top:20px">
+  <div class="wrap">
+    <h2>Vingt mondes à ouvrir</h2>
+    <p class="sous" style="margin-bottom:22px">Des décors originaux, peints pour la porte. Touchez-en un pour voir la porte dans une chambre.</p>
+    <div class="covers" id="cols" role="group" aria-label="Filtrer par univers"></div>
+    <div class="grille" id="grille"></div>
+    <div class="plus"><button type="button" class="btn ghost" id="plus" hidden></button></div>
+  </div>
+</section>
+
+<style>
+.fiche{background:#fff;border-block:2.5px solid var(--trait);padding:44px 0}
+.fiche .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:start}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.gal figure{flex:0 0 100%;margin:0;scroll-snap-align:start;position:relative}
+.gal img{width:100%;max-height:620px;object-fit:contain;background:var(--nuit);border-radius:16px;display:block}
+.gal .sim{position:absolute;left:10px;bottom:10px}
+.galnav{display:flex;gap:8px;margin-top:10px}
+.galnav button{min-width:46px;min-height:46px;border-radius:999px;border:2.5px solid var(--encre);background:#fff;cursor:pointer;font:800 20px var(--titre);color:var(--encre)}
+.meta{display:grid;gap:12px}
+.meta h2{margin:0}
+.meta .petit{font-size:15px;color:var(--encre-2)}
+@media(max-width:800px){.fiche .wrap{grid-template-columns:1fr}.gal img{max-height:68vh}}
+</style>
+<section class="fiche" id="fiche" hidden>
+  <div class="wrap">
+    <div><div class="gal" id="gal" tabindex="0"></div><div class="galnav"><button type="button" id="gPrev" aria-label="Image précédente">‹</button><button type="button" id="gNext" aria-label="Image suivante">›</button></div></div>
+    <div class="meta" id="meta"></div>
+  </div>
+</section>
+
+<style>
+.atelier{background:var(--nuit);color:#fff;padding:72px 0}
+.atelier .sous{color:#d9d0f5}
+.atelier h2{color:#fff}
+.cfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:40px;align-items:start;margin-top:24px}
+.panneau{display:grid;gap:22px}
+.choix{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.choix button{flex:none;width:86px;scroll-snap-align:start;border:2.5px solid #5a4a9e;border-radius:12px;padding:4px;background:#3a2585;color:#fff;cursor:pointer;font:700 12px/1.25 var(--texte);text-align:center}
+.choix button[aria-pressed=true]{border-color:var(--luciole)}
+.choix img{width:100%;height:auto;aspect-ratio:2/5;object-fit:cover;border-radius:8px;margin-bottom:4px;display:block}
+.champ input{width:100%;min-height:50px;font:16px var(--texte);border:2.5px solid var(--encre);border-radius:14px;padding:0 14px;background:#fff;color:var(--encre)}
+.err{color:#ffc4d2;font-size:15px;min-height:1.4em;margin:6px 0 0}
+.puces{display:flex;gap:10px;flex-wrap:wrap}
+.pc{width:46px;height:46px;border-radius:50%;border:3px solid #5a4a9e;cursor:pointer;padding:0}
+.pc[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--luciole)}
+.apercu{position:sticky;top:16px;text-align:center}
+.apercu svg{width:min(270px,100%);border-radius:10px;box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.apercu p{font-size:14px;color:#d9d0f5}
+@media(max-width:800px){.cfg{grid-template-columns:1fr}.apercu{position:static;order:-1}}
+</style>
+<section class="atelier" id="prenom">
+  <div class="wrap">
+    <h2>Avec son prénom</h2>
+    <p class="sous">Le prénom s'inscrit dans le ciel ou l'espace calme de chaque décor, dans la police des livres. Le dessin, lui, n'est jamais modifié.</p>
+    <div class="cfg">
+      <div class="panneau">
+        <div><span class="lbl">Son monde</span><div class="choix" id="choix"></div></div>
+        <div class="champ"><label class="lbl" for="nom">Son prénom</label><input id="nom" maxlength="24" value="Lina" autocomplete="off"><p class="err" id="nomErr" role="status"></p></div>
+        <div><span class="lbl">Couleur du prénom</span><div class="puces" id="couleurs"></div></div>
+      </div>
+      <div class="apercu"><svg id="porte" viewBox="0 0 400 1000" role="img" aria-label="Aperçu de la porte avec le prénom"></svg><p id="zone"></p><a class="btn" href="#essayer">Voir sur ma porte</a></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.scene{position:relative;max-width:720px;margin:24px auto 0;border-radius:20px;overflow:hidden;background:var(--nuit);border:2.5px solid var(--encre);touch-action:none}
+.scene canvas{display:block;width:100%;height:auto}
+.vide{display:grid;place-items:center;min-height:300px;text-align:center;padding:24px;color:#e4dcff}
+.coin{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,194,61,.35);border:3px solid var(--luciole);cursor:grab;touch-action:none}
+.outils{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.outils label.btn input{display:none}
+.prive{font-size:15px;text-align:center;margin-top:12px;color:var(--encre-2)}
+</style>
+<section class="bloc" id="essayer">
+  <div class="wrap">
+    <h2>Essayez-la sur votre porte</h2>
+    <p class="sous">Photographiez la porte bien de face, puis faites glisser les quatre ronds jaunes sur ses coins. Le monde choisi s'y affiche, avec le prénom.</p>
+    <div class="scene" id="scene"><div class="vide" id="vide">Aucune photo pour l'instant.<br>Ajoutez une photo de votre porte pour commencer.</div><canvas id="cv" hidden></canvas></div>
+    <div class="outils">
+      <label class="btn">Ajouter une photo<input type="file" id="fichier" accept="image/*"></label>
+      <button class="btn ghost" id="cmp" type="button" disabled>Voir avant</button>
+      <button class="btn ghost" id="recentrer" type="button" disabled>Recentrer</button>
+    </div>
+    <p class="prive">La photo reste sur votre téléphone : elle n'est envoyée nulle part.</p>
+  </div>
+</section>
+
+<style>
+.prev{background:#fff;border:2.5px solid var(--encre);border-radius:22px;box-shadow:6px 6px 0 var(--luciole);padding:28px;max-width:720px;margin:0 auto}
+.prev form{display:grid;gap:14px;margin-top:16px}
+.prev input[type=email]{min-height:50px;font:16px var(--texte);border:2.5px solid var(--encre);border-radius:14px;padding:0 14px}
+.prev .acc{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.prev .acc input{width:22px;height:22px;margin-top:2px}
+.prev .msg{min-height:1.5em;font-weight:700}
+.secu{margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.secu div{background:#fff;border:2.5px solid var(--trait);border-radius:18px;padding:20px 22px}
+.secu ul{margin:8px 0 0;padding-left:20px}
+.faqp details{border-bottom:2px solid var(--trait);padding:16px 0}
+.faqp summary{font-weight:800;cursor:pointer}
+.faqp p{margin:10px 0 0;color:var(--encre-2)}
+</style>
+<section class="bloc doux" id="prevenir">
+  <div class="wrap">
+    <div class="prev">
+      <h2>Être prévenu de la sortie</h2>
+      <p class="sous">La porte magique n'est pas encore en vente : nous testons d'abord le tissu, l'impression et la pose sur de vraies portes. Laissez votre e-mail, on vous écrit une seule fois, le jour de sa sortie.</p>
+      <form id="form" novalidate>
+        <label class="lbl" for="email" style="margin:0">Votre e-mail</label>
+        <input type="email" id="email" autocomplete="email" required>
+        <label class="acc"><input type="checkbox" id="accord"> J'accepte d'être prévenu par e-mail de la sortie de la porte magique. Mon adresse ne sert à rien d'autre et peut être effacée sur simple demande.</label>
+        <button class="btn" type="submit" id="envoyer">Me prévenir</button>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+    </div>
+    <div class="secu">
+      <div><b>Comment elle s'installe</b><ul><li>Elle s'enfile par le haut de la porte ouverte.</li><li>Le bord élastique se referme derrière la porte, sans colle ni vis.</li><li>La poignée reste dégagée. La notice définitive suivra nos tests sur un vrai exemplaire.</li></ul></div>
+      <div><b>Sécurité dans la chambre</b><ul><li>Ne jamais masquer la poignée ni gêner l'ouverture ou la fermeture.</li><li>Pas sur une porte d'issue de secours.</li><li>Hors de portée des tout-petits quand elle n'est pas installée (bord élastique).</li><li>Loin des sources de chaleur. Aucune certification n'est annoncée à ce stade.</li></ul></div>
+    </div>
+    <div class="faqp" style="margin-top:36px">
+      <h2>Vos questions</h2>
+      <details><summary>Quelles portes sont compatibles ?</summary><p>Les dimensions exactes seront confirmées avec le fabricant avant la sortie, avec un guide de mesure.</p></details>
+      <details><summary>Combien coûtera-t-elle ?</summary><p>Le prix sera annoncé à la sortie, une fois la fabrication validée. Nous ne voulons rien promettre avant d'avoir tenu la porte entre nos mains.</p></details>
+      <details><summary>Les décors sont-ils faits avec l'IA ?</summary><p>Oui, comme les illustrations de nos livres : ils sont créés avec l'aide de l'IA puis retravaillés et sélectionnés par notre équipe. Ce sont des mondes originaux, sans personnage de dessin animé.</p></details>
+      <details><summary>Puis-je la retourner ?</summary><p>Une porte avec prénom est personnalisée : elle n'ouvre pas droit à la rétractation, mais les garanties légales s'appliquent toujours en cas de défaut.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+__PIED__
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FONT={f:'Grandstander',w:800,r:.66};
+const COULEURS=['#FFFFFF','#FFC23D','#F2557A','#1FB5A8','#24184D'];
+const BAD=['merde','putain','connard','salope','nazi','hitler'],IP=['disney','marvel','pokemon','pokémon','elsa','spiderman','spider-man','harry potter','pat patrouille','paw patrol','minecraft','pikachu','barbie','batman','superman','mickey','stitch','sonic','mario'];
+function check(v){v=v.normalize('NFC').replace(/\s+/g,' ').trim();if(!v)return'';if([...v].length>16)return'16 caractères maximum.';if(!/^[\p{L}\p{M}' \-]+$/u.test(v))return'Lettres, espaces, tirets et apostrophes uniquement.';const l=v.toLowerCase();if(BAD.some(w=>l.includes(w)))return'Ce texte ne peut pas être imprimé.';if(IP.some(w=>l.includes(w)))return'Personnage ou marque protégé : choisissez un prénom.';return''}
+const st={p:null,nom:'Lina',couleur:'#FFFFFF',col:'TOUS'};let CAT={collections:[],produits:[]},tout=false;const imgs={};
+const propre=()=>check(st.nom)?'':st.nom.normalize('NFC').replace(/\s+/g,' ').trim();
+const fit=(n,z,W,H)=>Math.min(z[3]*H*.8,z[2]*W/([...n].length*FONT.r));
+const nomCol=c=>(CAT.collections.find(x=>x.code===c)||{}).nom||c;
+const limite=()=>matchMedia('(max-width:700px)').matches?6:99;
+function grille(){const all=CAT.produits.filter(p=>st.col==='TOUS'||p.col===st.col),l=tout?all:all.slice(0,limite()),r=all.length-l.length;
+$('plus').hidden=r<=0;$('plus').textContent=`Voir les ${r} autres mondes`;
+$('grille').innerHTML=l.map(p=>`<button type="button" class="carte" data-f="${esc(p.id)}"><img src="${esc(p.img)}" alt="${esc(p.alt)}" loading="lazy" width="560" height="1400"><b>${esc(p.nom)}</b></button>`).join('');
+$('cols').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===st.col))}
+function fiche(id){const p=CAT.produits.find(x=>x.id===id);if(!p)return;const pics=[...p.mock.map(m=>({s:m,a:p.altMock,sim:true})),{s:p.img,a:p.alt,sim:false}];
+$('gal').innerHTML=pics.map(x=>`<figure><img src="${esc(x.s)}" alt="${esc(x.a)}" loading="lazy">${x.sim?'<span class="sim">Simulation visuelle</span>':''}</figure>`).join('');$('gal').scrollLeft=0;
+$('meta').innerHTML=`<span class="petit">${esc(nomCol(p.col))}</span><h2>${esc(p.nom)}</h2><p>${esc(p.desc)}</p><p class="petit">Le prénom se place ici : ${esc(p.zoneLabel)}.</p><a class="btn" href="#prenom" data-perso="${esc(p.id)}">Essayer avec son prénom</a><p class="petit">Bientôt disponible : prix, tailles et délais seront annoncés à la sortie.</p>`;
+$('fiche').hidden=false;$('fiche').scrollIntoView({behavior:'smooth'})}
+function porte(){const p=CAT.produits.find(x=>x.id===st.p);if(!p)return;const n=propre(),z=p.zone;let t='';
+if(n){const s=fit(n,z,400,1000);t=`<text x="${(z[0]+z[2]/2)*400}" y="${(z[1]+z[3]/2)*1000}" dominant-baseline="central" text-anchor="middle" font-family="${FONT.f}" font-weight="${FONT.w}" font-size="${s.toFixed(1)}" fill="${st.couleur}" stroke="rgba(0,0,0,.35)" stroke-width="2" paint-order="stroke">${esc(n)}</text>`}
+$('porte').innerHTML=`<image href="${esc(p.img)}" width="400" height="1000" preserveAspectRatio="xMidYMid slice"/>${t}`;
+$('zone').textContent=p.nom;$('nomErr').textContent=check(st.nom);
+$('choix').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.p));
+$('couleurs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===st.couleur));
+dessiner(true)}
+function charger(){st.p=CAT.produits[0]&&CAT.produits[0].id;
+$('cols').innerHTML=`<button type="button" data-c="TOUS"><span class="all">Tous</span><span>Tous les mondes</span></button>`+CAT.collections.map(c=>`<button type="button" data-c="${esc(c.code)}"><img src="${esc(c.cover)}" alt="" loading="lazy" width="480" height="720"><span>${esc(c.nom)}</span></button>`).join('');
+$('choix').innerHTML=CAT.produits.map(p=>`<button type="button" data-p="${esc(p.id)}"><img src="${esc(p.img)}" alt="" loading="lazy">${esc(p.nom)}</button>`).join('');
+grille();porte()}
+$('couleurs').innerHTML=COULEURS.map(c=>`<button type="button" class="pc" data-c="${c}" style="background:${c}" aria-label="Couleur ${c}"></button>`).join('');
+$('cols').onclick=e=>{const b=e.target.closest('button');if(b){st.col=b.dataset.c;tout=false;grille()}};
+$('plus').onclick=()=>{tout=true;grille()};
+$('grille').onclick=e=>{const b=e.target.closest('[data-f]');if(b)fiche(b.dataset.f)};
+$('meta').onclick=e=>{const a=e.target.closest('[data-perso]');if(a){st.p=a.dataset.perso;porte()}};
+const pas=d=>{const g=$('gal');g.scrollBy({left:d*g.clientWidth,behavior:'smooth'})};
+$('gPrev').onclick=()=>pas(-1);$('gNext').onclick=()=>pas(1);$('gal').onkeydown=e=>{if(e.key==='ArrowLeft')pas(-1);if(e.key==='ArrowRight')pas(1)};
+$('choix').onclick=e=>{const b=e.target.closest('button');if(b){st.p=b.dataset.p;porte()}};
+$('couleurs').onclick=e=>{const b=e.target.closest('button');if(b){st.couleur=b.dataset.c;porte()}};
+$('nom').oninput=e=>{st.nom=e.target.value;porte()};
+
+/* essai sur la porte : tout reste dans le navigateur */
+const cv=$('cv'),ctx=cv.getContext('2d'),scene=$('scene');let photo=null,quad=null,avant=false,tex=null;
+const img=src=>imgs[src]||(imgs[src]=new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src}));
+async function texture(){if(tex)return tex;const p=CAT.produits.find(x=>x.id===st.p),im=await img(p.img),c=document.createElement('canvas');c.width=560;c.height=1400;const g=c.getContext('2d');
+const s=Math.max(560/im.width,1400/im.height),w=im.width*s,h=im.height*s;g.drawImage(im,(560-w)/2,(1400-h)/2,w,h);
+const n=propre();if(n){const z=p.zone,sz=fit(n,z,560,1400);g.font=`${FONT.w} ${sz}px "${FONT.f}"`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.35)';g.fillStyle=st.couleur;const x=(z[0]+z[2]/2)*560,y=(z[1]+z[3]/2)*1400;g.strokeText(n,x,y);g.fillText(n,x,y)}
+return tex=c}
+function hom(q){const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,d=dx1*dy2-dx2*dy1,g=(sx*dy2-dx2*sy)/d,h=(dx1*sy-sx*dy1)/d;
+return(u,v)=>{const a=x1-x0+g*x1,b=x3-x0+h*x3,c=y1-y0+g*y1,e=y3-y0+h*y3,z=g*u+h*v+1;return[(a*u+b*v+x0)/z,(c*u+e*v+y0)/z]}}
+function tri(im,s,d){const[[u0,v0],[u1,v1],[u2,v2]]=s,[[x0,y0],[x1,y1],[x2,y2]]=d;ctx.save();ctx.beginPath();const cx=(x0+x1+x2)/3,cy=(y0+y1+y2)/3;[[x0,y0],[x1,y1],[x2,y2]].map(p=>[p[0]+(p[0]-cx)*.02,p[1]+(p[1]-cy)*.02]).forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.clip();
+const den=(u1-u0)*(v2-v0)-(u2-u0)*(v1-v0),a=((x1-x0)*(v2-v0)-(x2-x0)*(v1-v0))/den,b=((x2-x0)*(u1-u0)-(x1-x0)*(u2-u0))/den,c=((y1-y0)*(v2-v0)-(y2-y0)*(v1-v0))/den,e=((y2-y0)*(u1-u0)-(y1-y0)*(u2-u0))/den;
+ctx.setTransform(a,c,b,e,x0-a*u0-b*v0,y0-c*u0-e*v0);ctx.drawImage(im,0,0);ctx.restore()}
+async function dessiner(nv){if(!photo)return;if(nv)tex=null;const t=await texture();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(photo,0,0,cv.width,cv.height);if(avant)return;
+const H=hom(quad),N=10,TW=t.width,TH=t.height;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const u0=i/N,u1=(i+1)/N,v0=j/N,v1=(j+1)/N,P=[H(u0,v0),H(u1,v0),H(u1,v1),H(u0,v1)],S=[[u0*TW,v0*TH],[u1*TW,v0*TH],[u1*TW,v1*TH],[u0*TW,v1*TH]];tri(t,[S[0],S[1],S[2]],[P[0],P[1],P[2]]);tri(t,[S[0],S[2],S[3]],[P[0],P[2],P[3]])}ctx.setTransform(1,0,0,1,0,0)}
+function quadDefaut(){const w=cv.width,h=cv.height,dh=h*.84,dw=Math.min(w*.6,dh*.42),x=(w-dw)/2,y=h*.08;quad=[[x,y],[x+dw,y],[x+dw,y+dh],[x,y+dh]]}
+function coins(){scene.querySelectorAll('.coin').forEach(e=>e.remove());const r=cv.clientWidth/cv.width;quad.forEach((p,i)=>{const h=document.createElement('div');h.className='coin';h.tabIndex=0;h.setAttribute('aria-label','Coin '+(i+1));h.style.left=p[0]*r+'px';h.style.top=p[1]*r+'px';
+h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);h.onpointermove=m=>{const b=cv.getBoundingClientRect(),k=cv.width/b.width;quad[i]=[Math.max(0,Math.min(cv.width,(m.clientX-b.left)*k)),Math.max(0,Math.min(cv.height,(m.clientY-b.top)*k))];h.style.left=(m.clientX-b.left)+'px';h.style.top=(m.clientY-b.top)+'px';dessiner()};h.onpointerup=()=>{h.onpointermove=null}};
+h.onkeydown=e=>{const d={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(d){e.preventDefault();quad[i]=[quad[i][0]+d[0],quad[i][1]+d[1]];coins();scene.querySelectorAll('.coin')[i].focus();dessiner()}};scene.appendChild(h)})}
+$('fichier').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height));cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);photo=im;cv.hidden=false;$('vide').hidden=true;quadDefaut();$('cmp').disabled=$('recentrer').disabled=false;dessiner(true).then(coins)};im.src=URL.createObjectURL(f)};
+$('cmp').onclick=()=>{avant=!avant;$('cmp').textContent=avant?'Voir après':'Voir avant';dessiner()};
+$('recentrer').onclick=()=>{quadDefaut();coins();dessiner()};
+const ro=new ResizeObserver(()=>{if(photo)coins()});ro.observe(cv);
+
+$('form').onsubmit=async e=>{e.preventDefault();const m=$('msg');m.textContent='';const email=$('email').value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email)){m.textContent='Vérifiez votre adresse e-mail.';return}
+if(!$('accord').checked){m.textContent="Cochez la case pour qu'on puisse vous prévenir.";return}
+$('envoyer').disabled=true;
+try{const r=await fetch('/api/porte/attente',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,accord:true,decor:st.p})});const d=await r.json();
+m.textContent=r.ok?(d.deja?'Vous êtes déjà sur la liste, merci !':'C\'est noté : on vous écrit le jour de la sortie.'):(d.erreur||'Une erreur est survenue.')}catch(_){m.textContent='Connexion impossible, réessayez.'}
+$('envoyer').disabled=false};
+
+fetch('/api/porte/decors').then(r=>r.json()).then(d=>{CAT=d;charger()}).catch(()=>{$('grille').textContent='Les mondes ne se chargent pas, réessayez plus tard.'});
+document.fonts&&document.fonts.ready.then(()=>{if(st.p)porte()});
+}
+</script>
+</body>
+</html>

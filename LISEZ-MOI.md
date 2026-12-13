@@ -189,3 +189,11 @@ ou « Continuer avec Google » si `GOOGLE_CLIENT_ID` est réglé dans Railway. M
 sans photo), commandes (même e-mail ou passées connecté) avec statut et suivi, déconnexion, suppression du compte.
 Connecté, le configurateur pré-remplit e-mail et dernière adresse, et enregistre le héros à la commande. Les comptes inactifs depuis
 3 ans sont effacés par le bouton RGPD de l'admin. Test : `tests/test_comptes.py`.
+
+## Sa porte magique (aperçu, pas encore en vente)
+- Page `/porte-magique` (`porte.py`, `static/porte.html`, images dans `static/porte/`) : 20 décors originaux en 10 univers, fiche avec 3 simulations par décor, prénom posé en calque dans la zone prévue de chaque décor (police Grandstander), essai sur la photo de sa porte entièrement dans le navigateur (la photo n'est jamais envoyée).
+- Aucun prix, aucun paiement, aucune commande fabricant : un formulaire « Être prévenu » enregistre seulement l'e-mail et le décor préféré dans `data/porte/attente.jsonl` (consentement obligatoire, 5 inscriptions par heure et par IP).
+- Admin : `GET /api/porte/attente?code=ADMIN_CODE` (total, inscrits par décor) ; `DELETE` avec `{"email": …}` pour effacer une adresse.
+- La page reste en `noindex` tant que `PORTE_EN_VENTE` n'est pas à `1`. Lien discret « Sa porte magique (bientôt) » dans le pied de page.
+- Avant toute vente : prix fabricant (PrintKK), échantillon physique validé, fichiers d'impression haute définition, informations de sécurité produit.
+- Tests : `python3 tests/test_porte.py`.
