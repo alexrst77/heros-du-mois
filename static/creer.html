@@ -111,7 +111,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--action); outline
 .puce.vignette img { width: 100%; height: 100%; object-fit: contain; }
 
 /* photo */
-.depot { display: block; border: 2px dashed #E3C9B4; border-radius: var(--rayon); padding: 18px; text-align: center; background: #FFFBF7; cursor: pointer; }
+.reprise { background: #FFF6E0; border: 1px solid #F1D9A6; border-radius: 12px; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+  .infophoto { margin: 12px 0 4px; font-size: 14px; line-height: 1.45; } .infophoto summary { font-weight: 700; cursor: pointer; } .infophoto p { margin: 6px 0 0; }
+  .depot { display: block; border: 2px dashed #E3C9B4; border-radius: var(--rayon); padding: 18px; text-align: center; background: #FFFBF7; cursor: pointer; }
 .cadre { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 0 auto 10px; overflow: hidden; border-radius: 20px; background: #EEE; touch-action: none; cursor: grab; }
 .cadre img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; -webkit-user-drag: none; }
 .cadre::after { content: ""; position: absolute; inset: 0; border: 3px solid rgba(255,255,255,.9); border-radius: 20px; pointer-events: none; box-shadow: inset 0 0 0 999px rgba(0,0,0,0); }
@@ -271,6 +273,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     sens = s || 1;
     i = Math.max(0, Math.min(ETAPES.length - 1, typeof k === 'number' ? k : idx(k)));
     rendre();
+    if (P.id) sauver(ETAPES[i].k);                                // étape mémorisée à chaque déplacement : un rechargement reprend ici, étapes passées comprises
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     try { fetch('/api/parcours/etape', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ etape: ETAPES[i].k }) }); } catch (_) {}
   }
@@ -533,9 +536,14 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   function zonePhoto(role, phid) {
     if (phid) return `<div class="boite" style="text-align:center"><img class="miniature" src="/api/projets/${P.id}/photos/${phid}?j=${encodeURIComponent(P.jeton)}" alt="Photo envoyée">
       <button type="button" class="lien" data-photo-changer="${role}">Remplacer la photo</button> · <button type="button" class="lien" data-photo-suppr="${role}" data-ph="${phid}">Supprimer</button>
-      <p class="aide">Photo privée : visible seulement par vous et notre équipe, effacée ${CAT.limites.photo_jours} jours après la livraison du livre (ou dès que vous la supprimez).</p></div>`;
+      <p class="aide">Photo privée : visible seulement par vous et notre équipe, effacée ${CAT.limites.photo_jours} jours après que le livre est prêt, ou dès que vous la supprimez.</p></div>`;
     return `<div class="boite" id="ph-${role}"><label class="depot" for="file-${role}"><span style="font-size:30px" aria-hidden="true">📷</span><br><b>Choisir une photo</b><br><span class="aide">JPEG ou PNG, 12 Mo au plus</span></label>
       <input type="file" id="file-${role}" accept="image/*" class="sr">
+      <details class="infophoto" open><summary>À quoi sert la photo ?</summary>
+        <p>Facultative : l'avatar suffit. La photo sert uniquement de modèle pour dessiner le personnage ; elle n'est jamais imprimée ni collée dans le livre.</p>
+        <p>Elle est transmise à notre prestataire de génération d'images (OpenAI) pour ce seul usage, gardée hors de toute page publique et visible seulement par vous et notre équipe.</p>
+        <p>Vous pouvez la supprimer à tout moment ici. Sinon, elle est effacée ${CAT.limites.photo_jours} jours après que le livre est prêt, ou ${CAT.limites.brouillon_jours || 60} jours après la dernière modification d'un brouillon non commandé. <a href="/confidentialite" target="_blank">Politique de confidentialité</a></p>
+      </details>
       <ul class="conseils"><li>Le visage bien net, de face ou de trois-quarts</li><li>Une bonne lumière, sans lunettes de soleil</li><li>Une seule personne sur la photo</li><li>Inutile de montrer le corps entier : le visage suffit</li></ul>
       <div id="crop-${role}" hidden></div></div>`;
   }
@@ -649,7 +657,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
         <li>Notre équipe relit chaque page avant l'impression</li><li>Suivi de la création, puis du colis, dans votre espace « Mon livre »</li></ul>
       <label style="display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:6px 0 4px"><input type="checkbox" id="ebk" ${P.ebook ? 'checked' : ''} style="margin-top:3px">
         <span>Ajouter la version numérique (PDF à lire sur écran et à télécharger) : <b>+ ${eu(pr.ebook_ajout)}</b></span></label>
-      <div class="prix" id="devis" style="margin-top:10px"><div><span>Livre imprimé</span><span class="gros">${eu(pr.relie)}</span></div><div><span>Livraison en France</span><span>${eu(pr.port_fr)}</span></div></div></div>
+      <div class="prix" id="devis" aria-live="polite" style="margin-top:10px"><div><span>Livre imprimé</span><span class="gros">${eu(pr.relie)}</span></div><div><span>Livraison en France</span><span>${eu(pr.port_fr)}</span></div></div></div>
     <div class="boite"><h2>Livraison</h2>
       <div class="champ"><label for="mail">Votre e-mail</label><input type="email" id="mail" autocomplete="email" value="${esc(P.email || '')}" placeholder="vous@exemple.fr"></div>
       <div class="champ"><label for="a_nom">Nom et prénom</label><input type="text" id="a_nom" autocomplete="name" maxlength="80" value="${esc(AD.nom || '')}"></div>
@@ -684,14 +692,27 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     }).catch(() => {});
     devisCommande();
   }
-  async function devisCommande() {
+  let devisN = 0, devisOk = false;
+  async function devisCommande() {                                // le total affiché vient du serveur ; le paiement attend un devis à jour
     const z = $('devis'); if (!z || !P.id) return;
+    const n = ++devisN, b = $('bpay');
+    devisOk = false;
+    if (b) { b.disabled = true; b.textContent = 'Calcul du total…'; }
+    z.setAttribute('aria-busy', 'true');
     try {
       const q = await api('/api/projets/' + P.id + '/devis', { method: 'POST', body: JSON.stringify({ pays: $('a_p').value, ebook: !!P.ebook, code_promo: $('promo').value.trim() }) });
+      if (n !== devisN) return;                                   // un autre devis (pays, option, code) a été demandé entre-temps
       z.innerHTML = q.lignes.map(l => `<div><span>${esc(l.nom)}${l.quantite > 1 ? ' × ' + l.quantite : ''}</span><span>${l.montant < 0 ? '− ' + eu(-l.montant) : eu(l.montant)}</span></div>`).join('')
-        + `<div><b>Total</b><b class="gros">${eu(q.total)}</b></div>`;
-      if ($('bpay')) $('bpay').textContent = 'Payer · ' + eu(q.total);
-    } catch (e) { z.insertAdjacentHTML('beforeend', `<p class="erreur">${esc(e.message)}</p>`); }
+        + `<div><b>Total TTC, livraison comprise</b><b class="gros">${eu(q.total)}</b></div>`;
+      const tape = $('promo').value.trim();
+      if (tape && !q.code_promo) z.insertAdjacentHTML('beforeend', `<p class="erreur" role="alert">Le code « ${esc(tape)} » n'existe pas : il n'est pas appliqué.</p>`);
+      devisOk = !(tape && !q.code_promo);                         // paiement bloqué tant qu'un code inconnu reste saisi (le serveur le refuserait)
+      if (b) { b.disabled = !devisOk; b.textContent = devisOk ? 'Payer · ' + eu(q.total) : 'Corrigez le code promo'; }
+    } catch (e) {
+      if (n !== devisN) return;
+      z.innerHTML = `<p class="erreur" role="alert">Le total n'a pas pu être calculé : ${esc(e.message)} Réessayez ou changez de pays.</p>`;
+      if (b) { b.disabled = true; b.textContent = 'Total indisponible'; }
+    } finally { if (n === devisN) z.removeAttribute('aria-busy'); }
   }
   function suggestionHousses(z) {                               // démo privée seulement ; simple lien, rien n'est ajouté au panier
     fetch('/api/housses').then(r => r.json()).then(h => { if (!h || !h.demo || !z) return;
@@ -720,6 +741,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   }
   async function payer(b) {
     const err = $('perr'); err.textContent = '';
+    if (!devisOk) { err.textContent = 'Le total n\'est pas encore à jour : vérifiez-le ci-dessus.'; return; }
     const mail = $('mail').value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(mail)) { err.textContent = 'Indiquez une adresse e-mail valide.'; $('mail').focus(); return; }
     if (!$('cgv').checked) { err.textContent = 'Acceptez les conditions générales de vente pour continuer.'; return; }
@@ -809,10 +831,24 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   if (P.statut && P.statut !== 'brouillon') {
     location.replace(`/mon-livre/${P.id}?j=${encodeURIComponent(P.jeton)}`); return;
   }
-  const u = q.get('univers'); if (u) { for (const t of CAT.themes) { const s = t.sujets.find(x => x.univers === u || x.cle === u); if (s) { P.d.theme = t.cle; P.d.sujet = s.cle; break; } } }
-  if (q.get('prenom')) P.d.heros.prenom = q.get('prenom').slice(0, 20);
+  const u = q.get('univers');
+  let cible = null; if (u) { for (const t of CAT.themes) { const s = t.sujets.find(x => x.univers === u || x.cle === u); if (s) { cible = { theme: t.cle, sujet: s.cle }; break; } } }
+  let ancien = null;
+  if (cible && P.id && !q.get('projet') && P.d.sujet && P.d.sujet !== cible.sujet) {
+    // lien d'univers alors qu'un brouillon d'un autre univers existe : il n'est pas écrasé, on en commence un nouveau et on propose de le reprendre
+    ancien = { id: P.id, jeton: P.jeton, prenom: (P.d.heros || {}).prenom || '' };
+    P.id = null; P.jeton = null; P.etape = null;
+    P.d = { heros: {}, personnages: [], evenements: { types: [], texte: '' }, dedicace: { de: '', texte: '' }, langue: 'fr' };
+  }
+  if (cible && (!P.d.sujet || !P.id || ancien)) { P.d.theme = cible.theme; P.d.sujet = cible.sujet; }
+  if (q.get('prenom') && !P.d.heros.prenom) P.d.heros.prenom = q.get('prenom').slice(0, 20);
   if (P.id && P.etape && idx(P.etape) > 0) { const m = aRevoir(); i = P.etape === 'recap' || P.etape === 'paiement' ? idx('recap') : idx(P.etape); if (m && idx(m) < i) i = idx(m); }
   rendre();
+  if (ancien) {
+    const b = document.createElement('div'); b.className = 'reprise'; b.setAttribute('role', 'status');
+    b.innerHTML = `Vous aviez commencé ${ancien.prenom ? 'le livre de ' + esc(ancien.prenom) : 'un autre livre'} : il est gardé. <a href="/creer?projet=${encodeURIComponent(ancien.id)}&j=${encodeURIComponent(ancien.jeton)}">Le reprendre</a>`;
+    document.querySelector('main') ? document.querySelector('main').prepend(b) : document.body.prepend(b);
+  }
 })();
 </script>
 </body>

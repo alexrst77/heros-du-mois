@@ -32,7 +32,7 @@ PAGES = {
         sections=[
             ("Un vrai livre, pas un simple prénom collé", [
                 "Dans beaucoup de livres « personnalisés », seul le prénom change. Ici, l'histoire est écrite pour votre enfant : son âge, ses compagnons, le thème que vous choisissez et l'univers de l'aventure.",
-                "<ul><li>20 pages, dont 18 pages d'histoire illustrées</li><li>Couverture rigide, format carré de 21,6 cm</li><li>Des phrases courtes, écrites pour être lues à voix haute aux 3 à 8 ans</li><li>Son doudou et jusqu'à trois animaux, ses frères et sœurs s'il le souhaite</li></ul>"]),
+                "<ul><li>18 pages d'histoire illustrées, dans un livre de 24 pages</li><li>Couverture rigide, format carré de 21,6 cm</li><li>Des phrases courtes, écrites pour être lues à voix haute aux 3 à 8 ans</li><li>Son doudou et jusqu'à trois animaux, ses frères et sœurs s'il le souhaite</li></ul>"]),
             ("Aucune photo de votre enfant", [
                 "Vous composez son avatar en quelques minutes : coiffure, couleur des cheveux et des yeux, teint, lunettes, tenue. Vous voyez le résultat en direct. C'est cet avatar qui sert de modèle aux illustrations : aucune photo n'est demandée ni envoyée."]),
             ("Un thème qui lui parle", [
