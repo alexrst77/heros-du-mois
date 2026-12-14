@@ -293,7 +293,7 @@ def public():
             "cherche": [c for c in cherche() if c["actif"]],
             "langues": [l for l in langues() if l["actif"]],
             "types": TYPES_PERSONNAGES, "evenements": EVENEMENTS,
-            "limites": {k: LIMITES[k] for k in ("personnages_max", "proches_max", "corrections_texte", "corrections_image", "photo_jours")}}
+            "limites": {k: LIMITES[k] for k in ("personnages_max", "proches_max", "corrections_texte", "corrections_image", "photo_jours", "brouillon_jours")}}
 
 
 # ------------------------------------------------------------------ validation d'un projet (côté serveur)

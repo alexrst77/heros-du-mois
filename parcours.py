@@ -322,7 +322,13 @@ def purger_photos():
     n = 0
     with db._db() as c:
         ps = [dict(r) for r in c.execute("select id, statut, maj from projets")]
-    for p in ps:
+    for p in ps:                                       # livre fini mais « Mon livre » jamais ouvert : la date « prêt » est fixée ici,
+        if p["statut"] in ("generation", "paye"):      # sinon la photo d'un livre imprimé ne serait jamais effacée
+            try:
+                if etat_livre(get(p["id"]))["etat"] == "pret":
+                    maj(p["id"], statut="pret"); p.update(statut="pret", maj=time.time())
+            except Exception as e:
+                log(f"projet {p['id']} : état non vérifié pour l'effacement des photos ({e})")
         if (p["statut"] == "pret" and p["maj"] < limite) or (p["statut"] in ("brouillon", "attente_paiement") and p["maj"] < brouillon):
             n += effacer_photo(p["id"])
     return n
