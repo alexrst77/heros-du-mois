@@ -213,6 +213,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   }
   let tSave = null, enCours = Promise.resolve();
   function sauver(etape) {
+    try { if (prenom()) sessionStorage.setItem('mhm_prenom_session', prenom()); } catch (_) {}
     clearTimeout(tSave);
     $('sauve').textContent = 'Enregistrement…';
     tSave = setTimeout(() => { enCours = enCours.then(() => sauverMaintenant(etape)).catch(() => {}); }, 500);
@@ -692,6 +693,12 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
       if ($('bpay')) $('bpay').textContent = 'Payer · ' + eu(q.total);
     } catch (e) { z.insertAdjacentHTML('beforeend', `<p class="erreur">${esc(e.message)}</p>`); }
   }
+  function suggestionHousses(z) {                               // démo privée seulement ; simple lien, rien n'est ajouté au panier
+    fetch('/api/housses').then(r => r.json()).then(h => { if (!h || !h.demo || !z) return;
+      z.insertAdjacentHTML('beforeend', `<p class="aide" style="margin-top:10px">Et sa porte ? <a href="/housses-de-porte" data-retour="1">Voir les décors de housse de porte</a></p>`);
+      const a = z.querySelector('[data-retour]'); if (a) a.onclick = () => { try { sessionStorage.setItem('mhm_retour', location.pathname + location.search); } catch (_) {} };
+    }).catch(() => {});
+  }
   async function lancerApercu() {
     const z = $('apercuZone');
     z.innerHTML = '<p class="aide">Préparation… les personnages, puis la couverture. Vous pouvez continuer : l\'aperçu s\'affichera ici.</p>';
@@ -705,7 +712,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     const z = $('apercuZone'); if (!z || !apercuId) return;
     try {
       const e = await (await fetch('/api/apercu/' + apercuId)).json();
-      if (e.statut === 'pret') { z.innerHTML = `<img class="couv-apercu" src="/api/apercu/${apercuId}/image.jpg" alt="Aperçu de la couverture du livre de ${esc(lui())}">`; return; }
+      if (e.statut === 'pret') { z.innerHTML = `<img class="couv-apercu" src="/api/apercu/${apercuId}/image.jpg" alt="Aperçu de la couverture du livre de ${esc(lui())}">`; suggestionHousses(z); return; }
       if (e.statut === 'refuse' || e.statut === 'erreur') { z.innerHTML = `<p class="erreur">${esc(e.erreur || 'Aperçu impossible.')}</p>`; return; }
       z.innerHTML = `<p class="aide">${esc(e.etape || 'En cours')}…</p>`;
     } catch (_) {}

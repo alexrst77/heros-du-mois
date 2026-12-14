@@ -426,7 +426,7 @@ __LDJSON__
   .etal-p { --bord:max(20px, calc((100vw - 1160px) / 2 + 20px)); list-style:none; margin:0; padding:6px var(--bord) 14px; display:flex; gap:18px;
             overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:var(--bord); scrollbar-width:none; position:relative; }
   .etal-p::-webkit-scrollbar { display:none; }
-  .prod { flex:none; width:clamp(232px, 23vw, 272px); scroll-snap-align:start; display:flex; flex-direction:column; }
+  .prod { flex:none; width:clamp(232px, 23vw, 272px); scroll-snap-align:start; display:flex; flex-direction:column; } .prod[hidden] { display:none; }
   .prod .ph { position:relative; display:block; border-radius:20px; overflow:hidden; aspect-ratio:4/5; background:#232A62; box-shadow:0 26px 40px -24px rgba(0,0,0,.75); }
   .prod .ph img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .6s cubic-bezier(.2,.7,.2,1); }
   .prod .ph:hover img { transform:scale(1.035); }
@@ -915,6 +915,9 @@ __LDJSON__
     <li class="prod"><a class="ph" href="/creer?produit=sac" tabindex="-1" aria-hidden="true"><img width="640" height="533" src="/static/vitrine/obj_sac_mael_r.webp" alt="Le sac à dos illustré de Maël, avec son héros et son prénom" loading="lazy" style="object-position:40% 50%"></a>
       <h3>Son sac à dos</h3><p>Pour l'école et les sorties. <b data-px="sac"></b></p>
       <a class="lien" href="/creer?produit=sac">Créer son sac</a></li>
+    <li class="prod" id="housses" hidden><a class="ph" href="/housses-de-porte" tabindex="-1" aria-hidden="true"><img width="640" height="494" src="/static/housses/MD-DRA-001/chambre.webp" alt="Simulation : un décor de dragon sur la porte d'une chambre d'enfant" loading="lazy"></a>
+      <h3>Sa porte devient magique</h3><p>Une housse de porte illustrée, avec son prénom s'il le souhaite. <b>Bientôt</b></p>
+      <a class="lien" href="/housses-de-porte">Voir les décors</a></li>
   </ul>
 </section>
 
@@ -1028,6 +1031,8 @@ __BARRE__
   document.querySelectorAll('a[href^="/creer"]').forEach(a => a.addEventListener('click', () => {
     const u = new URL(a.href, location.href); window.mesure && mesure('voir_produit', { item_id: u.searchParams.get('produit') || u.searchParams.get('formule') || 'univers' });
   }));
+  /* housses de porte : carte affichée seulement pendant la démo privée (sinon absente) */
+  fetch('/api/housses').then(r => r.json()).then(h => { if (h && h.demo && $('housses')) $('housses').hidden = false; }).catch(() => {});
   /* prix : une seule source (le serveur), au cas où ils changent */
   fetch('/api/tarifs').then(r => r.json()).then(t => {
     const e = c => (c / 100).toFixed(2).replace('.', ',') + ' €';

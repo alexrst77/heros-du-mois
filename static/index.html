@@ -610,7 +610,9 @@
   const avecCal = () => isCal() || !!S.commande.cal_ajout;
   const anneeCal = () => { const [y, m] = S.calendrier.debut.split('-').map(Number); return m === 1 ? String(y) : `${y}-${y + 1}`; };
   const moisLib = d => { const [y, m] = d.split('-').map(Number); return MOIS[m - 1].replace(/^./, c => c.toUpperCase()) + ' ' + y; };
-  const save = () => { SAUVE = ''; try { localStorage.setItem('heros-avatar', JSON.stringify(S)); } catch (_) {} };
+  fetch('/api/housses').then(r => r.json()).then(h => { window.HOUSSES_DEMO = !!(h && h.demo); }).catch(() => {});
+  const save = () => { SAUVE = ''; try { localStorage.setItem('heros-avatar', JSON.stringify(S)); } catch (_) {}
+    try { const pn = ((S.enfant || {}).prenom || '').trim(); if (pn) sessionStorage.setItem('mhm_prenom_session', pn.slice(0, 20)); } catch (_) {} };
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- scène ---------- */
@@ -1062,7 +1064,7 @@
     const bouton = (txt) => reste === 0 ? (a && a.statut === 'pret' ? '' : `<p class="hint" style="margin:8px 0 0">L'aperçu de sa couverture a déjà été fait : la couverture finale sera créée à la commande.</p>`)
       : `<button type="button" class="btn petit" data-apercu="1">${txt}</button><span class="ap-n">${reste == null ? '' : reste > 1 ? reste + ' aperçus possibles' : 'un seul aperçu : vérifiez ses personnages avant'}</span>`;
     if (a && a.statut === 'en_cours') return `<div class="ap-c"><div class="ap-wait"><span class="ap-rond"><i></i><b id="apPct">${apPct()} %</b></span><div><b>Nous peignons la couverture de ${pr}…</b><span>${esc(a.etape || 'Préparation')} · environ 1 à 2 minutes, vous pouvez continuer.</span></div></div></div>`;
-    if (a && a.statut === 'pret' && apercuValide()) return `<div class="ap-c ok"><img src="${a.image}" alt="Aperçu de la couverture de ${pr}"><div><b>La couverture de ${pr}</b><span>C'est cette illustration qui sera sur son livre 1, si vous gardez ces personnages et cet univers.</span>${APR.restants ? `<div class="ap-a">${bouton('Une autre version')}</div>` : ''}</div></div>`;
+    if (a && a.statut === 'pret' && apercuValide()) return `<div class="ap-c ok"><img src="${a.image}" alt="Aperçu de la couverture de ${pr}"><div><b>La couverture de ${pr}</b><span>C'est cette illustration qui sera sur son livre 1, si vous gardez ces personnages et cet univers.</span>${APR.restants ? `<div class="ap-a">${bouton('Une autre version')}</div>` : ''}${window.HOUSSES_DEMO ? `<p class="hint" style="margin:8px 0 0">Et sa porte ? <a href="/housses-de-porte" onclick="try{sessionStorage.setItem('mhm_retour',location.pathname+location.search)}catch(_){}">Voir les décors de housse de porte</a></p>` : ''}</div></div>`;
     return `<div class="ap-c"><div class="ap-ico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Voir sa vraie couverture avant de commander</b><span>Nous peignons ${pr} et ses compagnons dans l'univers de son livre. C'est gratuit.</span>` +
       (a && a.erreur ? `<span class="ap-err">${esc(a.erreur)}</span>` : '') + `<div class="ap-a">${bouton('Voir sa couverture')}</div></div></div>`;
   }

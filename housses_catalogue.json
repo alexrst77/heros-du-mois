@@ -1,0 +1,176 @@
+{
+ "source": "Kit Web V8 transmis par Milo le 13/12/2026 (relais Procontact) – brouillons non validés pour l'impression",
+ "publication_autorisee": false,
+ "vente": false,
+ "note": "Ratio 2:5 = repère de maquette, pas une compatibilité de porte. Prix, délai, gabarit, dimensions, composition textile : non validés.",
+ "decors": [
+  {
+   "id": "MD-DINO-001",
+   "slug": "t-rex-dans-la-jungle",
+   "nom": "T-Rex",
+   "nom_kit": "T-Rex dans la jungle",
+   "collection": "Dinosaures",
+   "description": "Au bout d’un sentier doré, un T-Rex curieux se penche au milieu des fougères et de la brume.",
+   "zone_prevue": "une pierre claire",
+   "zone": [
+    0.18,
+    0.49,
+    0.59,
+    0.13
+   ],
+   "couleur_prenom": "#FFFFFF",
+   "couleur_source": "calculée (luminosité 123/255 de la zone)",
+   "images": {
+    "decor": "/static/housses/MD-DINO-001/decor.webp",
+    "chambre": "/static/housses/MD-DINO-001/chambre.webp",
+    "porte": "/static/housses/MD-DINO-001/porte.webp"
+   },
+   "alt": {
+    "decor": "Au bout d’un sentier doré, un T-Rex curieux se penche au milieu des fougères et de la brume.",
+    "chambre": "Simulation : le décor T-Rex dans la jungle sur une porte de chambre d'enfant",
+    "porte": "Simulation : housse T-Rex dans la jungle sur une porte fermée."
+   },
+   "ratio": "2:5"
+  },
+  {
+   "id": "MD-FEE-001",
+   "slug": "chateau-enchante",
+   "nom": "Château enchanté",
+   "nom_kit": "Château enchanté",
+   "collection": "Princesses et féerie",
+   "description": "Un chemin de pierres mène à un château opalin, entre pétales-lanternes et jardins lavande.",
+   "zone_prevue": "un halo dans le ciel",
+   "zone": [
+    0.24,
+    0.15,
+    0.52,
+    0.11
+   ],
+   "couleur_prenom": "#1F2557",
+   "couleur_source": "calculée (luminosité 216/255 de la zone)",
+   "images": {
+    "decor": "/static/housses/MD-FEE-001/decor.webp",
+    "chambre": "/static/housses/MD-FEE-001/chambre.webp",
+    "porte": "/static/housses/MD-FEE-001/porte.webp"
+   },
+   "alt": {
+    "decor": "Un chemin de pierres mène à un château opalin, entre pétales-lanternes et jardins lavande.",
+    "chambre": "Simulation : le décor Château enchanté sur une porte de chambre d'enfant",
+    "porte": "Simulation : housse Château enchanté sur une porte fermée."
+   },
+   "ratio": "2:5"
+  },
+  {
+   "id": "MD-SPA-001",
+   "slug": "cockpit-de-vaisseau-spatial",
+   "nom": "Cockpit spatial",
+   "nom_kit": "Cockpit de vaisseau spatial",
+   "collection": "Espace",
+   "description": "Depuis le cockpit, l’horizon s’ouvre sur une planète violette aux anneaux lumineux.",
+   "zone_prevue": "un panneau dépoli vierge",
+   "zone": [
+    0.17,
+    0.23,
+    0.66,
+    0.08
+   ],
+   "couleur_prenom": "#FFFFFF",
+   "couleur_source": "calculée (luminosité 118/255 de la zone)",
+   "images": {
+    "decor": "/static/housses/MD-SPA-001/decor.webp",
+    "chambre": "/static/housses/MD-SPA-001/chambre.webp",
+    "porte": "/static/housses/MD-SPA-001/porte.webp"
+   },
+   "alt": {
+    "decor": "Depuis le cockpit, l’horizon s’ouvre sur une planète violette aux anneaux lumineux.",
+    "chambre": "Simulation : le décor Cockpit de vaisseau spatial sur une porte de chambre d'enfant",
+    "porte": "Simulation : housse Cockpit de vaisseau spatial sur une porte fermée."
+   },
+   "ratio": "2:5"
+  },
+  {
+   "id": "MD-DRA-001",
+   "slug": "dragon-protecteur",
+   "nom": "Dragon protecteur",
+   "nom_kit": "Dragon protecteur",
+   "collection": "Dragons et magie",
+   "description": "Un dragon paisible veille sur un pont forestier où percent des traits de lumière ambrée.",
+   "zone_prevue": "une trouée lumineuse",
+   "zone": [
+    0.22,
+    0.13,
+    0.56,
+    0.11
+   ],
+   "couleur_prenom": "#1F2557",
+   "couleur_source": "calculée (luminosité 222/255 de la zone)",
+   "images": {
+    "decor": "/static/housses/MD-DRA-001/decor.webp",
+    "chambre": "/static/housses/MD-DRA-001/chambre.webp",
+    "porte": "/static/housses/MD-DRA-001/porte.webp"
+   },
+   "alt": {
+    "decor": "Un dragon paisible veille sur un pont forestier où percent des traits de lumière ambrée.",
+    "chambre": "Simulation : le décor Dragon protecteur sur une porte de chambre d'enfant",
+    "porte": "Simulation : housse Dragon protecteur sur une porte fermée."
+   },
+   "ratio": "2:5"
+  },
+  {
+   "id": "MD-ANI-001",
+   "slug": "renard-dans-une-foret-enchantee",
+   "nom": "Renard dans une forêt enchantée",
+   "nom_kit": "Renard dans une forêt enchantée",
+   "collection": "Animaux",
+   "description": "Un renard roux suit des lanternes au milieu de champignons bleus et de fougères.",
+   "zone_prevue": "une enseigne vierge",
+   "zone": [
+    0.12,
+    0.12,
+    0.76,
+    0.1
+   ],
+   "couleur_prenom": "#FFFFFF",
+   "couleur_source": "calculée (luminosité 121/255 de la zone)",
+   "images": {
+    "decor": "/static/housses/MD-ANI-001/decor.webp",
+    "chambre": "/static/housses/MD-ANI-001/chambre.webp",
+    "porte": "/static/housses/MD-ANI-001/porte.webp"
+   },
+   "alt": {
+    "decor": "Un renard roux suit des lanternes au milieu de champignons bleus et de fougères.",
+    "chambre": "Simulation : le décor Renard dans une forêt enchantée sur une porte de chambre d'enfant",
+    "porte": "Simulation : housse Renard dans une forêt enchantée sur une porte fermée."
+   },
+   "ratio": "2:5"
+  },
+  {
+   "id": "MD-ADV-001",
+   "slug": "monde-sous-marin",
+   "nom": "Monde sous-marin",
+   "nom_kit": "Monde sous-marin",
+   "collection": "Aventures",
+   "description": "Une tortue passe au-dessus d’une grotte sous-marine, entre coraux d’or et rayons de lumière bleue.",
+   "zone_prevue": "une dalle de roche pâle",
+   "zone": [
+    0.16,
+    0.13,
+    0.58,
+    0.11
+   ],
+   "couleur_prenom": "#1F2557",
+   "couleur_source": "calculée (luminosité 205/255 de la zone)",
+   "images": {
+    "decor": "/static/housses/MD-ADV-001/decor.webp",
+    "chambre": "/static/housses/MD-ADV-001/chambre.webp",
+    "porte": "/static/housses/MD-ADV-001/porte.webp"
+   },
+   "alt": {
+    "decor": "Une tortue passe au-dessus d’une grotte sous-marine, entre coraux d’or et rayons de lumière bleue.",
+    "chambre": "Simulation : le décor Monde sous-marin sur une porte de chambre d'enfant",
+    "porte": "Simulation : housse Monde sous-marin sur une porte fermée."
+   },
+   "ratio": "2:5"
+  }
+ ]
+}
