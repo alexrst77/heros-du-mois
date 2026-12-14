@@ -296,7 +296,8 @@ def quitter_vue_admin():
 
 # ------------------------------------------------------------------ mon compte
 STATUTS = {"payee": "En création", "generation": "En création", "a_verifier": "Relecture par notre équipe", "erreur": "Relecture par notre équipe",
-           "attente_fete": "Programmé pour sa fête", "envoyee_impression": "En impression", "expediee": "Expédié", "annulee": "Annulée"}
+           "attente_fete": "Programmé pour sa fête", "envoyee_impression": "En impression", "expediee": "Expédié", "annulee": "Annulée",
+           "housse_a_commander": "En fabrication"}
 
 
 def _ebooks(origine):

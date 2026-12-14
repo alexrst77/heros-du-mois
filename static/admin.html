@@ -158,6 +158,7 @@ function toast(t) { const e = document.getElementById('toast'); e.textContent = 
 function etat(o) {
   const essai = (o.formule || '').startsWith('essai');
   if (o.statut === 'attente_paiement') return { k: 'paiement', pill: ['p-grey', '💳', 'Attend le paiement'], say: "Le client n'a pas encore payé." };
+  if (o.formule === 'housse' && o.statut === 'housse_a_commander') return { k: 'housse', pill: ['p-gold', '🚪', 'Housse à commander'], say: 'Payée. Télécharge le fichier, commande-la chez le fournisseur, puis note le lien de suivi.' + (o.erreur ? ' ⚠️ ' + esc(o.erreur) : '') };
   if (o.statut === 'attente_fete') return { k: 'attente', pill: ['p-violet', '🎉', 'Attend sa fête'], say: 'Il partira tout seul 35 jours avant la fête.' };
   if (o.en_cours || ['payee', 'generation'].includes(o.statut)) return { k: 'fabrication', pill: ['p-blue', '🎨', 'En fabrication'], say: o.etape ? esc(o.etape) + '…' : 'Le livre se fabrique (5 à 10 minutes).' };
   if (o.statut === 'erreur' && !o.pdf) return { k: 'bloque', pill: ['p-red', '⚠️', 'Bloqué'], say: 'La fabrication s\'est arrêtée. Rien n\'est perdu : ce qui est fait est gardé.' };
@@ -178,7 +179,7 @@ function etat(o) {
   if (o.statut === 'annulee') return { k: 'archive', pill: ['p-grey', '🗂️', 'Archivé'], say: o.erreur === 'données effacées' ? 'Données effacées.' : '' };
   return { k: 'autre', pill: ['p-grey', '•', o.statut], say: '' };
 }
-const AFAIRE = ['relire', 'bloque', 'pret'];
+const AFAIRE = ['relire', 'bloque', 'pret', 'housse'];
 const LULU_FR = { CREATED: 'commande reçue', UNPAID: 'en attente de paiement chez Lulu', PAYMENT_IN_PROGRESS: 'paiement en cours chez Lulu', PRODUCTION_DELAYED: 'impression retardée (Lulu vérifie les fichiers)',
   PRODUCTION_READY: "prêt pour l'impression", IN_PRODUCTION: "en cours d'impression", SHIPPED: 'expédié', REJECTED: 'refusé par Lulu (fichiers à revoir)', CANCELED: 'annulé', ERROR: 'erreur chez Lulu' };
 const PRINTFUL_FR = { draft: 'brouillon à confirmer', pending: 'en attente', inprocess: 'en fabrication', onhold: 'en pause (Printful a une question)', partial: 'expédié en partie',
@@ -196,6 +197,8 @@ function boutons(o, e) {
       + `<button class="btn" onclick="renommerDlg('${o.id}',this)">🏷️ Corriger un nom</button>` + b('fonds', '🎨 Harmoniser le fond du texte')
       + (o.reecriture && o.reecriture.etat === 'fait' ? `<span class="meta">✅ Texte réécrit (${o.reecriture.cout} $) : relis le livre.</span>` : '')
       + (o.reecriture && o.reecriture.etat === 'erreur' ? `<span class="meta" style="color:#B3261E">⚠️ ${esc(o.reecriture.erreur)}</span>` : '') : '');
+  if (e.k === 'housse') main = `<a class="btn" target="_blank" href="/admin/housse/${o.id}/fichier.png${Q}">🖼️ Voir le fichier</a><a class="btn" href="/admin/housse/${o.id}/fichier.png${Q}&dl=1">⬇️ Télécharger</a>`
+    + `<button class="btn gold" onclick="housseExpediee('${o.id}',this)">📦 Commandée et expédiée</button>`;
   if (e.k === 'pret') main = lire + b('imprimer', NB(o) > 1 ? `🖨️ Envoyer le colis (${colis(o)})` : "🖨️ Envoyer à l'impression", 'gold');
   if (e.k === 'valide') main = lire;
   if (e.k === 'essai') main = lire;
@@ -807,6 +810,15 @@ function resultat(action, j) {
               'essai-apercu': '🧪 Essai aperçu lancé.', 'essai-brouillon': '🧪 Essai brouillon lancé.', 'mois-suivant': '➕ Livre suivant lancé.',
               'arreter-abonnement': '⏹️ Abonnement arrêté.', livre: '🏠 Noté : colis livré.', 'pas-livre': '↩️ Remis en « expédié ».', 'test-calendrier': '🧪 Calendrier de test lancé : il apparaît dans la liste (5 à 10 minutes).', 'test-coloriage': '🧪 Cahier de test lancé : il apparaît dans la liste (10 à 15 minutes).', 'test-gourde': '🧪 Gourde de test lancée (2 à 3 minutes).', 'test-tasse': '🧪 Tasse de test lancée (2 à 3 minutes).', 'test-sac': '🧪 Sac de test lancé (2 à 3 minutes).', effacer: '🧹 Données effacées.', 'valider-paiement-test': '💳 Paiement simulé.' };
   return { cls: 'ok', html: T[action] || '✅ Fait.' };
+}
+async function housseExpediee(id, btn) {
+  const url = prompt("Lien de suivi du colis (laisser vide si tu ne l'as pas encore) :", '');
+  if (url === null) return;
+  btn.disabled = true;
+  const j = await (await fetch(`/admin/api/housse/${id}/expediee${Q}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ suivi: url.trim() }) })).json().catch(() => ({ erreur: 'Erreur' }));
+  btn.disabled = false;
+  toast(j.erreur ? '⚠️ ' + j.erreur : '📦 Marquée expédiée : le client reçoit le mail avec le suivi');
+  load();
 }
 async function corrigerEmail(id, actuel, btn) {
   const v = prompt("Bonne adresse e-mail du client :\n(elle remplace l'ancienne sur toute la commande et sur son espace client)", actuel);

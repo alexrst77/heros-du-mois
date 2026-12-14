@@ -541,6 +541,9 @@ def confirm_paid(oid, stripe_sub=None):
     if o["formule"] == "relie":                   # livre relié du parcours : fichier déjà figé à la commande, déduction consommée
         import parcours
         parcours.apres_paiement_relie(oid)
+    elif o["formule"] == "housse":                  # housse de porte : fichier composé, à commander chez le fournisseur (admin)
+        import housses
+        housses.apres_paiement(oid)
     elif o["formule"] == "imprime":                 # version imprimée d'un e-book : le livre existe déjà, validé, rien n'est recréé
         try:
             src = db.get(load_book(oid)[0].get("source_ebook") or "")
@@ -2049,7 +2052,9 @@ def fichier_indexnow(cle):
 def urls_du_site():
     import seo
     b = base_url()
-    return [b + u for u in ["/", "/creer"] + [f"/{k}" for k in seo.PAGES] + ["/cgv", "/mentions-legales", "/confidentialite"]]
+    import housses
+    hs = ["/housses-de-porte"] + [f"/housses-de-porte/{d['slug']}" for d in housses.catalogue()["decors"]] if housses.actif() else []
+    return [b + u for u in ["/", "/creer"] + [f"/{k}" for k in seo.PAGES] + hs + ["/cgv", "/mentions-legales", "/confidentialite"]]
 
 
 @bp.post("/admin/api/indexnow")
@@ -2091,7 +2096,9 @@ def admin_referencement():
 def sitemap():
     b = base_url()
     import seo
-    pages = [("/", "1.0"), ("/creer", "0.8")] + [(f"/{k}", "0.9") for k in seo.PAGES] + [("/cgv", "0.2"), ("/mentions-legales", "0.1"), ("/confidentialite", "0.2")]
+    import housses
+    hs = ([("/housses-de-porte", "0.8")] + [(f"/housses-de-porte/{d['slug']}", "0.6") for d in housses.catalogue()["decors"]]) if housses.actif() else []
+    pages = [("/", "1.0"), ("/creer", "0.8")] + [(f"/{k}", "0.9") for k in seo.PAGES] + hs + [("/cgv", "0.2"), ("/mentions-legales", "0.1"), ("/confidentialite", "0.2")]
     x = "".join(f"<url><loc>{b}{u}</loc>" + (f"<lastmod>{seo.MAJ}</lastmod>" if u.strip("/") in seo.PAGES or u == "/" else "") + f"<priority>{p}</priority></url>" for u, p in pages)
     return Response(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{x}</urlset>',
                     mimetype="application/xml")
@@ -2522,6 +2529,9 @@ def mail_confirmation(oid):
         o = db.get(oid)
         if not o or (o["formule"] or "").startswith("essai") or not o.get("email") or not mail_configure():
             return False
+        if o["formule"] == "housse":
+            import housses
+            return housses.mail_confirmation(oid)
         try:
             brut = json.loads((STORE / oid / "livre.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):

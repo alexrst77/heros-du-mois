@@ -915,8 +915,8 @@ __LDJSON__
     <li class="prod"><a class="ph" href="/creer?produit=sac" tabindex="-1" aria-hidden="true"><img width="640" height="533" src="/static/vitrine/obj_sac_mael_r.webp" alt="Le sac à dos illustré de Maël, avec son héros et son prénom" loading="lazy" style="object-position:40% 50%"></a>
       <h3>Son sac à dos</h3><p>Pour l'école et les sorties. <b data-px="sac"></b></p>
       <a class="lien" href="/creer?produit=sac">Créer son sac</a></li>
-    <li class="prod" id="housses" hidden><a class="ph" href="/housses-de-porte" tabindex="-1" aria-hidden="true"><img width="640" height="494" src="/static/housses/MD-DRA-001/chambre.webp" alt="Simulation : un décor de dragon sur la porte d'une chambre d'enfant" loading="lazy"></a>
-      <h3>Sa porte devient magique</h3><p>Une housse de porte illustrée, avec son prénom s'il le souhaite. <b>Bientôt</b></p>
+    <li class="prod" id="housses"><a class="ph" href="/housses-de-porte" tabindex="-1" aria-hidden="true"><img width="640" height="494" src="/static/housses/MD-DRA-001/chambre.webp" alt="Simulation : un décor de dragon sur la porte d'une chambre d'enfant" loading="lazy"></a>
+      <h3>Sa porte devient magique</h3><p>Une housse de porte illustrée, avec son prénom s'il le souhaite. <b data-px="housse">29,90 €</b></p>
       <a class="lien" href="/housses-de-porte">Voir les décors</a></li>
   </ul>
 </section>
@@ -1032,11 +1032,11 @@ __BARRE__
     const u = new URL(a.href, location.href); window.mesure && mesure('voir_produit', { item_id: u.searchParams.get('produit') || u.searchParams.get('formule') || 'univers' });
   }));
   /* housses de porte : carte affichée seulement pendant la démo privée (sinon absente) */
-  fetch('/api/housses').then(r => r.json()).then(h => { if (h && h.demo && $('housses')) $('housses').hidden = false; }).catch(() => {});
+  fetch('/api/housses').then(r => r.json()).then(h => { if (h && !h.actif && $('housses')) $('housses').hidden = true; }).catch(() => {});
   /* prix : une seule source (le serveur), au cas où ils changent */
   fetch('/api/tarifs').then(r => r.json()).then(t => {
     const e = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
-    const P = { livre: t.formules.livre.prix, livre12: t.formules.pack12.prix_livre, calendrier: t.calendrier.seul, coloriage: t.coloriage.seul, port1: t.coloriage.port };
+    const P = { livre: t.formules.livre.prix, livre12: t.formules.pack12.prix_livre, calendrier: t.calendrier.seul, coloriage: t.coloriage.seul, port1: t.coloriage.port, housse: (t.housse || {}).prix };
     Object.entries(t.objets || {}).forEach(([k, v]) => { P[k] = v.prix; });
     document.querySelectorAll('[data-px]').forEach(x => { if (P[x.dataset.px] != null) x.textContent = e(P[x.dataset.px]); });
   }).catch(() => {});

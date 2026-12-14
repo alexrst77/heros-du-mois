@@ -296,6 +296,7 @@ def _tarifs():
     autres = [("Calendrier seul", _eur(g["calendrier"]["seul"])), ("Calendrier avec une autre création", _eur(g["calendrier"]["ajout"])),
               ("Cahier de coloriage seul", _eur(g["coloriage"]["seul"])), ("Cahier de coloriage avec une autre création", _eur(g["coloriage"]["ajout"]))]
     autres += [(v["nom"] + ", livraison comprise", _eur(v["prix"])) for v in g["objets"].values()]
+    autres += [("<a href='/housses-de-porte'>Housse de porte personnalisée</a> (+ livraison " + _eur(g["housse"]["port"]) + " en France, colis à part)", _eur(g["housse"]["prix"]))]
     port = _port_lignes(g)
     return [("Ses livres d'aventures", [lignes(livres), "Couverture rigide, 18 pages illustrées. Les livres d'une commande partent ensemble, dans un seul colis."]),
             ("E-book", [lignes(ebook), "Le PDF à lire sur tablette ou téléphone, envoyé par e-mail. Vous pourrez commander la version imprimée plus tard, sans recréer le livre."]),
@@ -515,7 +516,8 @@ def pied():
                                 ("Grand frère, grande sœur", "/livre-grand-frere-grande-soeur"), ("Toutes les idées cadeaux", "/cadeau-personnalise-enfant")])
             + col("Inspiration", [("Idées d'histoires", "/idees-histoires"), ("Par âge", "/livre-personnalise-par-age"), ("Peur du noir, émotions", "/livre-emotions-enfant"),
                                   ("Livre avec son doudou", "/livre-doudou-personnalise"), ("Livre personnalisé enfant", "/livre-personnalise-enfant"),
-                                  ("Calendrier personnalisé", "/calendrier-personnalise-enfant"), ("Cahier de coloriage", "/cahier-coloriage-personnalise")])
+                                  ("Calendrier personnalisé", "/calendrier-personnalise-enfant"), ("Cahier de coloriage", "/cahier-coloriage-personnalise"),
+                                  ("Housses de porte", "/housses-de-porte")])
             + col("Service", [("Livraison et retours", "/livraison"), ("Centre d'aide", "/aide"), ("Mon compte", "/compte"), ("Nous contacter", "/#contact"), ("Conditions de vente", "/cgv"),
                               ("Mentions légales", "/mentions-legales"), ("Confidentialité", "/confidentialite")])
             + "</div><div class='bas'><div class='paie'><b>Paiement sécurisé</b>" + CB + "</div>"

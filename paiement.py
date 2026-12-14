@@ -40,6 +40,12 @@ OBJETS = {"gourde": {"nom": "Gourde à paille personnalisée", "prix": int(os.ge
           "sac": {"nom": "Sac à dos personnalisé", "prix": int(os.getenv("PRIX_SAC", "6490"))}}
 
 
+# Housse de porte personnalisée (décembre 2026) : prix et délai validés par Alex le 14/12/2026 ; livraison comme le cahier seul
+# (7,90 € en France + supplément pays). Fabrication par le fournisseur textile, commandée à la main depuis l'admin en attendant l'API.
+PRIX_HOUSSE = int(os.getenv("PRIX_HOUSSE", "2990"))
+FORMULES["housse"] = {"nom": "La housse de porte personnalisée", "livres": 0, "prix_livre": 0, "prix": PRIX_HOUSSE, "mode": "payment"}
+PAYS_HOUSSE = ("FR", "BE", "LU", "MC", "CH")      # La Réunion : pas de tarif d'envoi connu chez le fournisseur
+
 for _k, _o in OBJETS.items():        # un objet peut aussi se commander seul : il est alors la formule (livraison comprise)
     FORMULES[_k] = {"nom": _o["nom"], "livres": 0, "prix_livre": 0, "prix": _o["prix"], "mode": "payment"}
 
@@ -143,6 +149,10 @@ PORT_REEL = None              # fonction (formule, calendrier, coloriage) -> cen
 
 
 def frais_port(formule, pays="FR", physique=False, calendrier=False, coloriage=False):
+    if formule == "housse":
+        if (pays or "FR").upper() not in PAYS_HOUSSE:
+            raise ValueError("La housse de porte n'est pas encore livrée dans ce pays.")
+        return PORT_FR[1] + SUPPLEMENT_PAYS.get((pays or "FR").upper(), SUPPLEMENT_PAYS["BE"])
     if formule in OBJETS:                       # objet seul : livraison comprise dans son prix (atelier Printful)
         return 0
     if (pays or "FR").upper() in PAYS_PORT_REEL and PORT_REEL:
@@ -219,6 +229,8 @@ def lignes(formule, pays="FR", calendrier=False, coloriage=False, objets=(), pro
         out.append(("Cahier de coloriage personnalisé (30 pages : coloriages et jeux)", 1, PRIX_COLORIAGE, "coloriage"))
     elif coloriage:
         out.append(("Cahier de coloriage personnalisé (30 pages : coloriages et jeux), en ajout", 1, PRIX_COLORIAGE_AJOUT, "coloriage"))
+    if formule == "housse":
+        out.append(("Housse de porte personnalisée", 1, PRIX_HOUSSE, "objet"))
     for k in ([formule] if formule in OBJETS else []) + objets_valides(objets, formule):
         out.append((f"{OBJETS[k]['nom']}, livraison comprise", 1, OBJETS[k]["prix"], "objet"))
     r = remise(formule, pays, calendrier, coloriage, objets, promo, ebook)
@@ -239,7 +251,8 @@ def grille():
             "calendrier": {"seul": PRIX_CALENDRIER, "ajout": PRIX_CALENDRIER_AJOUT, "port": PORT_FR[1]},
             "coloriage": {"seul": PRIX_COLORIAGE, "ajout": PRIX_COLORIAGE_AJOUT, "port": PORT_FR[1]},
             "ebook": {"seul": PRIX_EBOOK, "ajout": PRIX_EBOOK_AJOUT},
-            "objets": {k: {"nom": v["nom"], "prix": v["prix"]} for k, v in OBJETS.items()}}
+            "objets": {k: {"nom": v["nom"], "prix": v["prix"]} for k, v in OBJETS.items()},
+            "housse": {"prix": PRIX_HOUSSE, "port": PORT_FR[1], "pays": list(PAYS_HOUSSE)}}
 
 
 class StripeError(Exception):
@@ -308,6 +321,9 @@ def checkout(order_id, formule, email, base_url, pays="FR", calendrier=False, co
         prix = PRIX_COLORIAGE if formule == "coloriage" else PRIX_COLORIAGE_AJOUT
         items.append({"price_data": {"currency": "eur", "unit_amount": prix,
                                      "product_data": {"name": "Mon Héros du Mois – cahier de coloriage personnalisé (30 pages)"}}, "quantity": 1})
+    if formule == "housse":
+        items.append({"price_data": {"currency": "eur", "unit_amount": PRIX_HOUSSE,
+                                     "product_data": {"name": "Mon Héros du Mois – housse de porte personnalisée"}}, "quantity": 1})
     for k in ([formule] if formule in OBJETS else []) + objets_valides(objets, formule):
         items.append({"price_data": {"currency": "eur", "unit_amount": OBJETS[k]["prix"],
                                      "product_data": {"name": f"Mon Héros du Mois – {OBJETS[k]['nom'].lower()} (livraison comprise)"}}, "quantity": 1})
