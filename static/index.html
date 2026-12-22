@@ -1573,7 +1573,14 @@
           : (nl > 1
           ? `Nous créons maintenant les ${nl} livres de <b>${pn}</b>. Chacun est peaufiné par notre équipe avant l'impression, puis ils partent ensemble dans un seul colis : livraison estimée ${delai()}.`
           : `Nous créons maintenant le livre de <b>${pn}</b>. Il est peaufiné par notre équipe avant l'impression, puis expédié chez vous : livraison estimée ${delai()}.`) +
-          `<br><span class="hint">Une question : <a href="/#contact">écrivez-nous</a> · Commande n° ${esc(id)}</span>`;
+          `<br><span class="hint">Une question : <a href="/#contact">écrivez-nous</a> · Commande n° ${esc(id)}</span>` +
+          `<p style="margin-top:14px"><button type="button" class="btn ghost" id="partageSite">💌 Recommander le site à un proche</button></p>`;
+        // partage du site seul : aucun prénom, aucune image ni donnée de l'enfant
+        $('partageSite').onclick = async () => {
+          const d = { title: 'Mon Héros du Mois', text: 'Des livres illustrés dont l\'enfant est le héros, avec l\'aperçu de la couverture offert.', url: location.origin + '/' };
+          if (navigator.share) { try { await navigator.share(d); return; } catch (_) { return; } }
+          try { await navigator.clipboard.writeText(d.url); $('partageSite').textContent = '✅ Lien copié'; } catch (_) { prompt('Lien à partager :', d.url); }
+        };
         $('duree').style.display = 'none';
         document.querySelector('#suivi .kicker').textContent = 'Commande confirmée';
         $('fini').style.display = 'block'; $('dl').style.display = 'none';

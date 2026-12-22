@@ -413,7 +413,7 @@ def galerie():
 <section class='fin'><p class='fin-t'>Et son livre ?</p><p>Le même enfant peut aussi devenir le héros de son propre livre illustré.</p><a class='btn' href='/creer'>Créer son livre</a></section>"""
     ld = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "url": f"/housses-de-porte/{d['slug']}", "name": d["nom"]} for i, d in enumerate(cat)]}
-    return _page("Housses de porte personnalisées pour chambre d'enfant", "Une housse de porte illustrée pour sa chambre, avec son prénom si vous le souhaitez. "
+    return _page("Housse de porte personnalisée pour enfant", "Une housse de porte illustrée pour sa chambre, avec son prénom si vous le souhaitez. "
                  "Aperçu immédiat, fabriquée à la commande.", "/housses-de-porte", corps, ld=ld)
 
 

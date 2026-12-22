@@ -2120,7 +2120,7 @@ def api_mesure():
 
 @bp.get("/robots.txt")
 def robots():
-    return Response(f"User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /impression/\nDisallow: /impression-grand/\nDisallow: /objet/\nDisallow: /telecharger/\nDisallow: /reprendre/\nDisallow: /rl\nDisallow: /stop-rappels\n"
+    return Response(f"User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /impression/\nDisallow: /impression-grand/\nDisallow: /objet/\nDisallow: /telecharger/\nDisallow: /reprendre/\nDisallow: /rl\nDisallow: /stop-rappels\nDisallow: /p/\n"
                     f"Sitemap: {base_url()}/sitemap.xml\n", mimetype="text/plain")
 
 

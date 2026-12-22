@@ -10,7 +10,7 @@ from html import escape
 from flask import Blueprint, Response, request
 
 bp = Blueprint("seo", __name__)
-MAJ = "2026-10-18"        # date de dernière modification du contenu (sitemap)
+MAJ = "2026-12-22"        # date de dernière modification du contenu (sitemap)
 
 
 def base():
@@ -23,7 +23,7 @@ IA = ("Les illustrations sont créées avec l'intelligence artificielle à parti
 PAGES = {
     "livre-personnalise-enfant": dict(
         titre="Livre personnalisé dont il est le héros",
-        desc="Un vrai livre illustré dont votre enfant est le héros, avec son prénom, son doudou et ses animaux. Avatar sans photo, couverture rigide, livré chez vous.",
+        desc="Un vrai livre illustré dont votre enfant est le héros, avec son prénom, son doudou et ses animaux. Avatar ou photo facultative, couverture rigide, livré chez vous.",
         h1="Le livre personnalisé où votre enfant est le héros",
         kicker="Livre personnalisé enfant",
         intro="Son prénom, son visage dessiné d'après l'avatar que vous composez, son doudou, son chat ou son chien : tout le monde a sa place dans une vraie histoire illustrée, imprimée et reliée, que vous lisez ensemble le soir.",
@@ -33,14 +33,15 @@ PAGES = {
             ("Un vrai livre, pas un simple prénom collé", [
                 "Dans beaucoup de livres « personnalisés », seul le prénom change. Ici, l'histoire est écrite pour votre enfant : son âge, ses compagnons, le thème que vous choisissez et l'univers de l'aventure.",
                 "<ul><li>18 pages d'histoire illustrées, dans un livre de 24 pages</li><li>Couverture rigide, format carré de 21,6 cm</li><li>Des phrases courtes, écrites pour être lues à voix haute aux 3 à 8 ans</li><li>Son doudou et jusqu'à trois animaux, ses frères et sœurs s'il le souhaite</li></ul>"]),
-            ("Aucune photo de votre enfant", [
-                "Vous composez son avatar en quelques minutes : coiffure, couleur des cheveux et des yeux, teint, lunettes, tenue. Vous voyez le résultat en direct. C'est cet avatar qui sert de modèle aux illustrations : aucune photo n'est demandée ni envoyée."]),
+            ("Avec un avatar, ou une photo si vous préférez", [
+                "Vous composez son avatar en quelques minutes : coiffure, couleur des cheveux et des yeux, teint, lunettes, tenue. Vous voyez le résultat en direct, et c'est lui qui sert de modèle aux illustrations : aucune photo n'est nécessaire.",
+                "Vous pouvez aussi <a href=\"/livre-personnalise-photo\">utiliser une photo</a> : elle sert seulement de modèle à l'illustrateur, n'est jamais imprimée dans le livre, et elle est effacée automatiquement après la fabrication."]),
             ("Un thème qui lui parle", [
                 "La peur du noir, l'arrivée d'un petit frère, la rentrée, les émotions, le partage, ou simplement une aventure pour rire : vous choisissez le thème, et l'univers où il part (la forêt enchantée, l'espace, le fond de la mer, les dinosaures, les pirates…)."]),
             ("Comment c'est fait", [IA, "Vous voyez gratuitement l'aperçu de sa couverture avant de payer. Le livre est ensuite imprimé par Lulu, imprimeur professionnel, et livré chez vous en 7 à 15 jours ouvrés."]),
         ],
         faq=[("Pour quel âge ?", "Les histoires sont écrites pour les enfants de 3 à 8 ans, à lire à voix haute. L'âge de votre enfant guide la longueur des phrases."),
-             ("Faut-il envoyer une photo ?", "Non. Vous composez son avatar sur le site, sans aucune photo."),
+             ("Faut-il envoyer une photo ?", "Non. Vous composez son avatar sur le site. La photo est une option, pour ceux qui le souhaitent."),
              ("Peut-on commander plusieurs livres ?", "Oui : chaque livre a son propre thème et son propre univers, avec le même héros. Ils sont imprimés et expédiés ensemble, dans un seul colis."),
              ("Existe-t-il une version à lire sur tablette ?", "Oui, le livre existe aussi en e-book (PDF), seul ou en plus du livre imprimé.")],
         liens=["livre-doudou-personnalise", "livre-personnalise-noel", "livre-anniversaire-personnalise", "livre-emotions-enfant"]),
@@ -169,7 +170,7 @@ PAGES = {
 
     "livre-grand-frere-grande-soeur": dict(
         titre="Livre grand frère, grande sœur",
-        desc="Un bébé arrive ? Offrez à l'aîné un livre dont il est le héros, qui parle de son nouveau rôle de grand frère ou de grande sœur. Illustré, relié, sans photo.",
+        desc="Un bébé arrive ? Offrez à l'aîné un livre dont il est le héros, qui parle de son nouveau rôle de grand frère ou de grande sœur. Illustré et relié.",
         h1="Un livre pour l'aîné qui devient grand frère ou grande sœur",
         kicker="Arrivée d'un bébé",
         intro="Quand un bébé arrive, tout le monde pense à lui. L'aîné, lui aussi, mérite d'être au centre de l'histoire : un livre où il est le héros, qui parle avec douceur de ce qui change et de la place qu'il garde.",
@@ -186,7 +187,7 @@ PAGES = {
             ("Comment c'est fait", [IA]),
         ],
         faq=[("À offrir avant ou après la naissance ?", "Les deux fonctionnent : avant, pour préparer l'aîné ; à la naissance, pour qu'il ait lui aussi son cadeau."),
-             ("Faut-il une photo ?", "Non, vous composez son avatar sur le site, sans photo.")],
+             ("Faut-il une photo ?", "Non, vous composez son avatar sur le site. Une photo peut servir de modèle si vous le souhaitez, elle n'est jamais imprimée.")],
         liens=["livre-emotions-enfant", "livre-doudou-personnalise", "cadeau-personnalise-enfant"]),
 
     "livre-paques-personnalise": dict(
@@ -247,7 +248,7 @@ PAGES = {
                 "Un <a href=\"/livre-personnalise-noel\">livre de Noël</a>, un <a href=\"/livre-anniversaire-personnalise\">livre d'anniversaire</a>, ou des histoires pour l'accompagner dans <a href=\"/livre-emotions-enfant\">ce qu'il vit en ce moment</a>."]),
             ("Comment c'est fait", [IA]),
         ],
-        faq=[("Faut-il une photo de l'enfant ?", "Non, son avatar suffit : vous le composez sur le site en quelques minutes."),
+        faq=[("Faut-il une photo de l'enfant ?", "Non, son avatar suffit : vous le composez sur le site en quelques minutes. Pour le livre, une photo peut servir de modèle si vous préférez."),
              ("Peut-on tout recevoir en une fois ?", "Les livres, le calendrier et le cahier arrivent dans un même colis ; les objets arrivent dans un colis à part, dans les mêmes délais.")],
         liens=["livre-personnalise-noel", "livre-anniversaire-personnalise", "calendrier-personnalise-enfant", "cahier-coloriage-personnalise"]),
 }
@@ -385,7 +386,82 @@ PAGES.update({
 })
 
 
-COURT = {"livre-personnalise-enfant": "Livre personnalisé enfant", "livre-personnalise-noel": "Livre de Noël personnalisé",
+# Pages ajoutées le 22/12/2026 (recherches fréquentes : photo, prénom, grands-parents). Tout ce qui est écrit ici correspond
+# au fonctionnement réel du site (configurateur « Créer son livre », politique de confidentialité) ; rien d'inventé.
+PAGES.update({
+    "livre-personnalise-photo": dict(
+        titre="Livre personnalisé avec photo",
+        desc="Un livre illustré où votre enfant, dessiné d'après sa photo, est le héros. La photo n'est jamais imprimée et elle est effacée après fabrication.",
+        h1="Un livre personnalisé dessiné d'après sa photo",
+        kicker="Livre personnalisé avec photo",
+        intro="Vous préférez qu'il se reconnaisse du premier coup d'œil ? Envoyez une photo : elle sert de modèle pour dessiner le personnage. L'enfant devient un héros illustré, dans le style du livre, sans que la photo apparaisse nulle part.",
+        image=("/static/vitrine/photo_04.webp", "Un livre personnalisé Mon Héros du Mois tenu à deux mains"),
+        cta=("Créer son livre", "/creer"),
+        sections=[
+            ("Comment la photo est utilisée", [
+                "Dans « Créer son livre », vous choisissez « Utiliser une photo » au lieu de composer un avatar. La photo sert uniquement de modèle à l'illustrateur pour dessiner le personnage : <b>elle n'est jamais imprimée ni collée dans le livre</b>.",
+                "Vous pouvez faire de même pour un frère, une sœur ou un proche ajouté à l'histoire."]),
+            ("Ce que devient la photo", [
+                "<ul><li>Elle est ré-enregistrée sans ses métadonnées (lieu, appareil)</li><li>Elle est stockée hors de toute page publique, visible seulement par vous et par notre équipe</li><li>Vous pouvez la supprimer à tout moment depuis le configurateur</li><li>Sinon elle est effacée automatiquement 30 jours après que le livre est prêt, ou 60 jours après la dernière modification d'un brouillon non commandé</li></ul>",
+                "Les détails sont dans notre <a href=\"/confidentialite\">politique de confidentialité</a>. En envoyant une photo, vous confirmez être autorisé·e à l'utiliser (parent, ou accord de la personne photographiée)."]),
+            ("Sans photo, c'est possible aussi", [
+                "Vous pouvez composer son avatar à la place : coiffure, couleur des cheveux et des yeux, teint, lunettes, tenue. Beaucoup de parents choisissent cette option, qui ne demande aucune image."]),
+            ("Comment c'est fait", [
+                "Les illustrations sont créées avec l'intelligence artificielle à partir de la photo ou de l'avatar, puis vérifiées par notre équipe avant l'impression. Vous voyez gratuitement l'aperçu de sa couverture avant de payer."]),
+        ],
+        faq=[("La photo apparaît-elle dans le livre ?", "Non. Elle sert de modèle pour dessiner le personnage ; le livre ne contient que des illustrations."),
+             ("Quelle photo choisir ?", "Une photo nette, de face, bien éclairée, où l'on voit bien son visage et ses cheveux."),
+             ("Peut-on supprimer la photo ?", "Oui, à tout moment depuis le configurateur. Sinon elle est effacée automatiquement après la fabrication."),
+             ("La photo est-elle obligatoire ?", "Non, vous pouvez composer un avatar à la place.")],
+        liens=["livre-personnalise-enfant", "livre-personnalise-prenom", "cadeau-personnalise-enfant"]),
+
+    "livre-personnalise-prenom": dict(
+        titre="Livre personnalisé au prénom de l'enfant",
+        desc="Plus qu'un prénom collé : une histoire écrite pour votre enfant, avec son âge, son doudou, ses animaux et ses proches. Reliée, livrée chez vous.",
+        h1="Un livre à son prénom, écrit pour lui",
+        kicker="Livre personnalisé prénom",
+        intro="Son prénom sur la couverture, bien sûr. Mais surtout une histoire qui lui ressemble : son âge, ce qu'il aime, son doudou, son chien, sa petite sœur ou sa mamie, et un thème que vous choisissez.",
+        image=("/static/vitrine/photo_05.webp", "Un livre personnalisé ouvert sur une double page illustrée"),
+        cta=("Créer son livre", "/creer"),
+        sections=[
+            ("Son prénom, partout où il compte", [
+                "Le prénom de votre enfant est dans le titre, sur la couverture et tout au long de l'histoire. Vous voyez gratuitement l'aperçu de sa couverture, avec son prénom, avant de payer."]),
+            ("Une histoire, pas un modèle à trous", [
+                "L'histoire est écrite pour votre enfant à partir de ce que vous indiquez : son âge (qui guide la longueur des phrases), ses loisirs, son plat préféré, un détail qui le caractérise, ses compagnons et le thème choisi.",
+                "<ul><li>18 pages d'histoire illustrées, dans un livre de 24 pages</li><li>Une dédicace de votre main en page 2, si vous le souhaitez</li><li>Son doudou, jusqu'à trois animaux, ses frères et sœurs et jusqu'à deux proches</li></ul>"]),
+            ("Plusieurs enfants ?", [
+                "Chaque enfant peut avoir son propre livre, à son prénom. Les livres d'une même commande sont imprimés et expédiés ensemble. Les packs de 3, 6 ou 12 livres font baisser le prix par livre (voir les <a href=\"/tarifs\">tarifs</a>)."]),
+            ("Comment c'est fait", [IA]),
+        ],
+        faq=[("Le prénom peut-il être long ou composé ?", "Oui, vous l'écrivez comme vous voulez, avec ses accents et son trait d'union."),
+             ("Peut-on vérifier avant l'impression ?", "Oui : l'aperçu de la couverture est offert avant de payer, et vous relisez le livre avant qu'il parte à l'impression."),
+             ("Peut-on ajouter une dédicace ?", "Oui, en page 2 du livre.")],
+        liens=["livre-personnalise-enfant", "livre-personnalise-photo", "livre-anniversaire-personnalise"]),
+
+    "livre-personnalise-grands-parents": dict(
+        titre="Livre personnalisé des grands-parents",
+        desc="Offrez à votre petit-enfant un livre illustré dont il est le héros, où papi et mamie ont leur place. Dédicace possible, livré chez vous.",
+        h1="Un livre personnalisé à offrir à son petit-enfant",
+        kicker="Cadeau des grands-parents",
+        intro="Un cadeau qui se lit et se relit, et qui reste : un vrai livre illustré dont votre petit-enfant est le héros. Et si vous le souhaitez, papi et mamie font partie de l'aventure.",
+        image=("/static/vitrine/photo_03.webp", "Un adulte et un enfant lisent ensemble un livre illustré"),
+        cta=("Créer son livre", "/creer"),
+        sections=[
+            ("Papi et mamie dans l'histoire", [
+                "Dans « Créer son livre », vous pouvez ajouter jusqu'à deux proches à l'histoire : grand-mère, grand-père, oncle, tante… Vous les décrivez avec un avatar, ou avec une photo qui sert seulement de modèle pour les dessiner."]),
+            ("Un mot de votre main", [
+                "Écrivez votre dédicace : elle est imprimée en page 2 du livre. Vous pouvez aussi indiquer un souvenir familial ou un événement (un anniversaire, des vacances chez vous) pour que l'histoire s'en inspire."]),
+            ("Livré où vous voulez", [
+                "Vous choisissez l'adresse de livraison : chez vous pour l'offrir en main propre, ou directement chez votre petit-enfant. Les délais sont indiqués sur la page <a href=\"/livraison\">livraison</a>."]),
+            ("Comment c'est fait", [IA, "Vous voyez gratuitement l'aperçu de sa couverture avant de payer."]),
+        ],
+        faq=[("Nous ne connaissons pas tous les détails de son apparence, est-ce grave ?", "Non : un avatar approchant suffit, et une photo peut servir de modèle si vous en avez une. Vous voyez l'aperçu de la couverture avant de payer."),
+             ("Peut-on commander pour plusieurs petits-enfants ?", "Oui, un livre par enfant, chacun à son prénom. Les packs font baisser le prix par livre."),
+             ("Peut-on l'envoyer directement chez eux ?", "Oui, vous indiquez l'adresse de livraison de votre choix.")],
+        liens=["cadeau-personnalise-enfant", "livre-personnalise-prenom", "livre-personnalise-noel"]),
+})
+
+COURT = {"livre-personnalise-enfant": "Livre personnalisé enfant", "livre-personnalise-photo": "Livre avec photo", "livre-personnalise-prenom": "Livre à son prénom", "livre-personnalise-grands-parents": "Cadeau des grands-parents", "livre-personnalise-noel": "Livre de Noël personnalisé",
          "livre-anniversaire-personnalise": "Livre d'anniversaire", "livre-doudou-personnalise": "Livre avec son doudou",
          "livre-emotions-enfant": "Peur du noir, émotions, bébé", "calendrier-personnalise-enfant": "Calendrier personnalisé",
          "cahier-coloriage-personnalise": "Cahier de coloriage personnalisé", "cadeau-personnalise-enfant": "Idées cadeaux enfant",
@@ -439,6 +515,7 @@ def _dims(url):
 PRODUIT_DE = {"livre-personnalise-enfant": "livre", "livre-personnalise-noel": "livre", "livre-anniversaire-personnalise": "livre",
               "livre-doudou-personnalise": "livre", "livre-emotions-enfant": "livre", "livre-grand-frere-grande-soeur": "livre",
               "livre-paques-personnalise": "livre", "livre-personnalise-par-age": "livre", "cadeau-personnalise-enfant": "livre",
+              "livre-personnalise-photo": "livre", "livre-personnalise-prenom": "livre", "livre-personnalise-grands-parents": "livre",
               "calendrier-personnalise-enfant": "calendrier", "cahier-coloriage-personnalise": "coloriage"}
 
 
@@ -513,9 +590,10 @@ def pied():
             + col("Découvrir", [("Créer son avatar", "/creer"), ("Feuilleter nos livres", "/#feuilleter"), ("Avis clients", "/avis-clients"), ("Tarifs", "/tarifs"),
                                 ("Comment c'est fait", "/#ia")])
             + col("Occasions", [("Noël", "/livre-personnalise-noel"), ("Anniversaire", "/livre-anniversaire-personnalise"), ("Pâques", "/livre-paques-personnalise"),
-                                ("Grand frère, grande sœur", "/livre-grand-frere-grande-soeur"), ("Toutes les idées cadeaux", "/cadeau-personnalise-enfant")])
+                                ("Grand frère, grande sœur", "/livre-grand-frere-grande-soeur"), ("Cadeau des grands-parents", "/livre-personnalise-grands-parents"), ("Toutes les idées cadeaux", "/cadeau-personnalise-enfant")])
             + col("Inspiration", [("Idées d'histoires", "/idees-histoires"), ("Par âge", "/livre-personnalise-par-age"), ("Peur du noir, émotions", "/livre-emotions-enfant"),
                                   ("Livre avec son doudou", "/livre-doudou-personnalise"), ("Livre personnalisé enfant", "/livre-personnalise-enfant"),
+                                  ("Livre à son prénom", "/livre-personnalise-prenom"), ("Livre avec photo", "/livre-personnalise-photo"),
                                   ("Calendrier personnalisé", "/calendrier-personnalise-enfant"), ("Cahier de coloriage", "/cahier-coloriage-personnalise"),
                                   ("Housses de porte", "/housses-de-porte")])
             + col("Service", [("Livraison et retours", "/livraison"), ("Centre d'aide", "/aide"), ("Mon compte", "/compte"), ("Nous contacter", "/#contact"), ("Conditions de vente", "/cgv"),
