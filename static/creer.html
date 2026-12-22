@@ -670,7 +670,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
       <div class="cases"><label><input type="checkbox" id="cgv"> J'accepte les <a href="/cgv" target="_blank">conditions générales de vente</a>.</label>
       <label id="retrL" style="${P.ebook ? '' : 'display:none'}"><input type="checkbox" id="retr"> Je demande la création immédiate de la version numérique et je renonce à mon droit de rétractation pour ce contenu personnalisé.</label>
       ${(h.voie === 'photo' || d.personnages.some(x => x.voie === 'photo')) ? `<label><input type="checkbox" id="phok" ${d.photo_ok ? 'checked' : ''}> Je confirme être autorisé·e à utiliser les photos transmises (voir la <a href="/confidentialite" target="_blank">confidentialité</a>).</label>` : ''}</div>
-      <div class="champ"><label for="promo">Code promo <span class="fac">facultatif</span></label><input type="text" id="promo" maxlength="30" autocomplete="off" value="${esc(PROMO)}"></div>
+      <div class="champ"><label for="promo">Code promo ou carte cadeau <span class="fac">facultatif</span></label><input type="text" id="promo" maxlength="30" autocomplete="off" value="${esc(PROMO)}"></div>
       <p class="erreur" id="perr" role="alert"></p></div>
     <p class="reprendre">Pas maintenant ? <button type="button" class="lien" data-act="plus-tard">Reprendre plus tard</button></p>`;
   }
@@ -705,7 +705,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
       z.innerHTML = q.lignes.map(l => `<div><span>${esc(l.nom)}${l.quantite > 1 ? ' × ' + l.quantite : ''}</span><span>${l.montant < 0 ? '− ' + eu(-l.montant) : eu(l.montant)}</span></div>`).join('')
         + `<div><b>Total TTC, livraison comprise</b><b class="gros">${eu(q.total)}</b></div>`;
       const tape = $('promo').value.trim();
-      if (tape && !q.code_promo) z.insertAdjacentHTML('beforeend', `<p class="erreur" role="alert">Le code « ${esc(tape)} » n'existe pas : il n'est pas appliqué.</p>`);
+      if (tape && !q.code_promo) z.insertAdjacentHTML('beforeend', `<p class="erreur" role="alert">${q.erreur_code ? esc(q.erreur_code) : `Le code « ${esc(tape)} » n'existe pas : il n'est pas appliqué.`}</p>`);
       devisOk = !(tape && !q.code_promo);                         // paiement bloqué tant qu'un code inconnu reste saisi (le serveur le refuserait)
       if (b) { b.disabled = !devisOk; b.textContent = devisOk ? 'Payer · ' + eu(q.total) : 'Corrigez le code promo'; }
     } catch (e) {

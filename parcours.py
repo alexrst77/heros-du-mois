@@ -480,7 +480,9 @@ def devis_commande(pid):
     charger(pid)
     d = request.get_json(force=True, silent=True) or {}
     pays = str(d.get("pays") or "FR").upper()
-    promo = paiement.promo_valide(d.get("code_promo"))
+    import cartes_cadeaux as CC
+    carte = CC.norm(d.get("code_promo")) if CC.est_code(d.get("code_promo")) else None
+    promo = None if carte else paiement.promo_valide(d.get("code_promo"))
     promo = promo[0] if promo else None
     ebook = paiement.ebook_ajoute("livre", d.get("ebook"))
     try:
@@ -488,8 +490,14 @@ def devis_commande(pid):
         total = paiement.total("livre", pays, promo=promo, ebook=ebook)
     except Exception as e:
         return jsonify(erreur=str(e)), 503
-    return jsonify(lignes=[{"nom": l[0], "quantite": int(l[1]), "montant": int(l[1]) * int(l[2])} for l in lignes], total=total,
-                   remise=paiement.remise("livre", pays, promo=promo, ebook=ebook), code_promo=promo)
+    out = [{"nom": l[0], "quantite": int(l[1]), "montant": int(l[1]) * int(l[2])} for l in lignes]
+    if carte:                                        # carte cadeau : déduite du total (livraison comprise), dans la limite du solde
+        m, err = CC.deduction(carte, total)
+        if err:
+            return jsonify(lignes=out, total=total, remise=0, code_promo=None, erreur_code=err)
+        out.append({"nom": f"Carte cadeau {carte}", "quantite": 1, "montant": -m}); total -= m
+        return jsonify(lignes=out, total=total, remise=m, code_promo=carte)
+    return jsonify(lignes=out, total=total, remise=paiement.remise("livre", pays, promo=promo, ebook=ebook), code_promo=promo)
 
 
 @bp.post("/api/projets/<pid>/acheter")
@@ -532,6 +540,13 @@ def acheter(pid):
         return jsonify(erreur=" ; ".join(errs)), 400
     form["formule"] = formule
     form["ebook"] = bool(ebook)
+    import cartes_cadeaux as CC
+    carte = None
+    if CC.est_code(d.get("code_promo")):
+        k, err = CC.utilisable(d.get("code_promo"))
+        if err:
+            return jsonify(erreur=err), 400
+        carte, d = k["code"], dict(d, code_promo=None)
     promo = paiement.promo_valide(d.get("code_promo"))
     if d.get("code_promo") and not promo:
         return jsonify(erreur="Ce code promo n'existe pas."), 400
@@ -559,6 +574,11 @@ def acheter(pid):
     cl = _client()
     db.create(id=oid, formule=formule, email=email, adresse=addr, statut="attente_paiement", montant=montant, origine=oid,
               numero=1, projet_id=pid, client_id=cl["id"] if cl else p.get("client_id"))
+    m_carte = CC.reserver(carte, oid, montant) if carte else 0
+    if m_carte:
+        db.update(oid, montant=montant - m_carte)
+        lj = json.loads((folder / "livre.json").read_text(encoding="utf-8")); lj["carte_cadeau"] = {"code": carte, "montant": m_carte}
+        (folder / "livre.json").write_text(json.dumps(lj, ensure_ascii=False), encoding="utf-8")
     if formule == "livre":
         try:
             comptes.noter_commande(oid, addr)              # connecté : adresse gardée pour la prochaine fois
@@ -566,14 +586,19 @@ def acheter(pid):
             log(f"commande {oid} : rattachement au compte impossible : {e}")
     maj(pid, statut="attente_paiement", commande_numerique=oid, email=email, etape="paiement")
     noter_etape("paiement")
+    if m_carte and m_carte >= montant:                 # tout est réglé par la carte cadeau
+        B.confirm_paid(oid)
+        return jsonify(id=oid, url=f"/mon-livre/{pid}?j={p['jeton']}&carte=1")
     if not paiement.configured():
         return jsonify(id=oid, url=f"/mon-livre/{pid}?j={p['jeton']}&test=1")
     try:
         sid, url = paiement.checkout(oid, formule, email, B.base_url(), pays=pays, promo=promo,
-                                     remise_cents=paiement.remise(formule, pays, promo=promo, ebook=ebook),
-                                     ebook=ebook, retour=f"{B.base_url()}/mon-livre/{pid}?j={p['jeton']}")
+                                     remise_cents=paiement.remise(formule, pays, promo=promo, ebook=ebook) + m_carte,
+                                     ebook=ebook, retour=f"{B.base_url()}/mon-livre/{pid}?j={p['jeton']}", remise_nom=f"Carte cadeau {carte}" if m_carte else None)
     except paiement.StripeError as e:
         db.update(oid, statut="erreur", erreur=str(e)); maj(pid, statut="brouillon")
+        if m_carte:
+            CC.liberer(oid)
         return jsonify(erreur=str(e)), 502
     db.update(oid, stripe_session=sid)
     return jsonify(id=oid, url=url)

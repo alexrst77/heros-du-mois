@@ -76,7 +76,7 @@
       const tape = $('promo').value.trim();
       z.innerHTML = q.lignes.map(l => `<div><span>${esc(l.nom)}</span><span>${l.montant < 0 ? '− ' + eu(-l.montant) : eu(l.montant)}</span></div>`).join('')
         + `<div class="tot"><span>Total TTC, livraison comprise</span><span>${eu(q.total)}</span></div>`
-        + (tape && !q.code_promo ? `<p class="erreur">Le code « ${esc(tape)} » n'existe pas.</p>` : '');
+        + (tape && !q.code_promo ? `<p class="erreur">${q.erreur_code ? esc(q.erreur_code) : `Le code « ${esc(tape)} » n'existe pas.`}</p>` : '');
       devisOk = !(tape && !q.code_promo);
       b.disabled = !devisOk; b.textContent = devisOk ? 'Payer · ' + eu(q.total) : 'Corrigez le code promo';
     } catch (e) { if (n !== nDevis) return; z.innerHTML = `<p class="erreur">${esc(e.message)}</p>`; b.textContent = 'Total indisponible'; }

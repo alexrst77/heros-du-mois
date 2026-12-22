@@ -122,6 +122,9 @@ def commander():
     if not actif():
         abort(404)
     d = request.get_json(force=True, silent=True) or {}
+    deja, url_deja, cle_idem = B.commande_en_double(dict(d, _produit="housse"))
+    if deja:
+        return jsonify(id=deja, url=url_deja or f"{B.base_url()}/housses-de-porte/merci?x=1&commande={deja}&test=1", deja=True)
     dec = decor(str(d.get("decor") or ""))
     if not dec:
         return jsonify(erreur="Décor introuvable."), 400
@@ -145,6 +148,13 @@ def commander():
         return jsonify(erreur="Merci d'accepter les conditions générales de vente."), 400
     if prenom and d.get("personnalise_ok") is not True:
         return jsonify(erreur="Cochez la case : une housse avec prénom est personnalisée et ne peut pas être retournée."), 400
+    import cartes_cadeaux as CC
+    carte = None
+    if CC.est_code(d.get("code_promo")):
+        k, err = CC.utilisable(d.get("code_promo"))
+        if err:
+            return jsonify(erreur=err), 400
+        carte, d = k["code"], dict(d, code_promo=None)
     promo = paiement.promo_valide(d.get("code_promo"))
     if d.get("code_promo") and not promo:
         return jsonify(erreur="Ce code promo n'existe pas."), 400
@@ -161,21 +171,35 @@ def commander():
                                                    "guides": {}, "apercus": {}, "lignes": lignes}, ensure_ascii=False), encoding="utf-8")
     db.create(id=oid, formule="housse", email=email, adresse=addr, statut="attente_paiement", montant=montant, origine=oid, numero=1,
               titre=f"Housse « {dec['nom']} »" + (f" – {prenom}" if prenom else ""))
+    m_carte = CC.reserver(carte, oid, montant) if carte else 0
+    if m_carte:
+        db.update(oid, montant=montant - m_carte)
+        lj = json.loads((folder / "livre.json").read_text(encoding="utf-8")); lj["carte_cadeau"] = {"code": carte, "montant": m_carte}
+        (folder / "livre.json").write_text(json.dumps(lj, ensure_ascii=False), encoding="utf-8")
     try:
         import comptes
         comptes.noter_commande(oid, addr)
     except Exception as e:
         B.log(f"housse {oid} : rattachement au compte impossible : {e}")
     retour = f"{B.base_url()}/housses-de-porte/merci?x=1"
+    if m_carte and m_carte >= montant:
+        B.noter_idem(cle_idem, oid)
+        B.confirm_paid(oid)
+        return jsonify(id=oid, url=f"{retour}&commande={oid}&carte=1")
     if not paiement.configured():
+        B.noter_idem(cle_idem, oid)
         return jsonify(id=oid, url=f"{retour}&commande={oid}&test=1")
     try:
         sid, url = paiement.checkout(oid, "housse", email, B.base_url(), pays=pays, promo=promo,
-                                     remise_cents=paiement.remise("housse", pays, promo=promo), retour=retour)
+                                     remise_cents=paiement.remise("housse", pays, promo=promo) + m_carte, retour=retour,
+                                     remise_nom=f"Carte cadeau {carte}" if m_carte else None)
     except paiement.StripeError as e:
         db.update(oid, statut="erreur", erreur=str(e))
+        if m_carte:
+            CC.liberer(oid)
         return jsonify(erreur=str(e)), 502
     db.update(oid, stripe_session=sid)
+    B.noter_idem(cle_idem, oid)
     return jsonify(id=oid, url=url)
 
 
@@ -183,13 +207,22 @@ def commander():
 def devis():
     d = request.get_json(force=True, silent=True) or {}
     pays = str(d.get("pays") or "FR").upper()
-    promo = paiement.promo_valide(d.get("code_promo"))
+    import cartes_cadeaux as CC
+    carte = CC.norm(d.get("code_promo")) if CC.est_code(d.get("code_promo")) else None
+    promo = None if carte else paiement.promo_valide(d.get("code_promo"))
     promo = promo[0] if promo else None
     try:
-        return jsonify(lignes=[{"nom": l[0], "montant": l[1] * l[2]} for l in paiement.lignes("housse", pays, promo=promo)],
-                       total=paiement.total("housse", pays, promo=promo), code_promo=promo)
+        lignes = [{"nom": l[0], "montant": l[1] * l[2]} for l in paiement.lignes("housse", pays, promo=promo)]
+        total = paiement.total("housse", pays, promo=promo)
     except ValueError as e:
         return jsonify(erreur=str(e)), 400
+    if carte:
+        m, err = CC.deduction(carte, total)
+        if err:
+            return jsonify(lignes=lignes, total=total, code_promo=None, erreur_code=err)
+        lignes.append({"nom": f"Carte cadeau {carte}", "montant": -m})
+        return jsonify(lignes=lignes, total=total - m, code_promo=carte)
+    return jsonify(lignes=lignes, total=total, code_promo=promo)
 
 
 @bp.get("/api/housses/commande/<oid>")
@@ -444,7 +477,7 @@ def fiche(slug):
         <div><label class='t' for='a_v'>Ville</label><input type='text' id='a_v' autocomplete='address-level2' maxlength='80'></div></div>
       <div class='champs2'><div><label class='t' for='a_p'>Pays</label><select id='a_p'>{pays}</select></div>
         <div><label class='t' for='a_t'>Téléphone</label><input type='tel' id='a_t' autocomplete='tel' maxlength='20'></div></div>
-      <label class='t' for='promo'>Code promo <span class='aide' style='display:inline'>(facultatif)</span></label><input type='text' id='promo' maxlength='30' autocomplete='off'>
+      <label class='t' for='promo'>Code promo ou carte cadeau <span class='aide' style='display:inline'>(facultatif)</span></label><input type='text' id='promo' maxlength='30' autocomplete='off'>
       <div class='devis' id='devis' aria-live='polite' style='margin-top:14px'></div>
       <div class='cases'><label><input type='checkbox' id='cgv'> <span>J'accepte les <a href='/cgv' target='_blank'>conditions générales de vente</a>.</span></label>
         <label id='persoL' hidden><input type='checkbox' id='persoOk'> <span>Je sais qu'une housse avec prénom est personnalisée : elle ne peut pas être retournée, sauf défaut.</span></label></div>

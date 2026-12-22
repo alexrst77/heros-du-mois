@@ -192,13 +192,71 @@ def apercu_image(pid):
 
 @bp.get("/api/promo")
 def promo_check():
+    import cartes_cadeaux as CC
+    if CC.est_code(request.args.get("code")):
+        if not limite(f"carte:{request.headers.get('X-Forwarded-For', request.remote_addr)}", 20, 3600):
+            return jsonify(erreur="Trop d'essais, réessayez plus tard."), 429
+        k, err = CC.utilisable(request.args.get("code"))
+        return (jsonify(code=k["code"], pourcent=0, carte=True, solde=k["solde"]) if k else (jsonify(erreur=err), 404))
     p = paiement.promo_valide(request.args.get("code"))
     return (jsonify(code=p[0], pourcent=p[1]) if p else (jsonify(erreur="Ce code promo n'existe pas."), 404))
+
+
+_LIMITES = {}
+
+
+def limite(cle, n, fenetre):
+    """Limiteur simple en mémoire : au plus n appels par clé et par fenêtre (secondes). True si l'appel est permis."""
+    t = time.time()
+    L = [x for x in _LIMITES.get(cle, []) if t - x < fenetre]
+    if len(L) >= n:
+        _LIMITES[cle] = L
+        return False
+    L.append(t)
+    _LIMITES[cle] = L
+    if len(_LIMITES) > 5000:
+        for k in list(_LIMITES)[:1000]:
+            _LIMITES.pop(k, None)
+    return True
+
+
+def commande_en_double(data, fenetre=15 * 60):
+    """Même panier envoyé deux fois (double clic, retour arrière, deux onglets) : on renvoie le paiement déjà ouvert
+    au lieu de créer une seconde commande. Renvoie (oid, url) ou None."""
+    import hashlib
+    cle = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
+    with db._lock, db._db() as c:
+        c.execute("create table if not exists commandes_idem (cle text primary key, oid text, quand real)")
+        c.execute("delete from commandes_idem where quand < ?", (time.time() - 86400,))
+        r = c.execute("select oid, quand from commandes_idem where cle=?", (cle,)).fetchone()
+    if r and time.time() - r["quand"] < fenetre:
+        o = db.get(r["oid"])
+        if o and o["statut"] == "attente_paiement":
+            if not paiement.configured():
+                return r["oid"], None, cle
+            if o.get("stripe_session"):
+                try:
+                    s = paiement.session(o["stripe_session"])
+                    if s.get("status") == "open":
+                        return r["oid"], s["url"], cle
+                except Exception as e:
+                    log(f"commande {r['oid']} : session Stripe non relue ({e})")
+    return None, None, cle
+
+
+def noter_idem(cle, oid):
+    with db._lock, db._db() as c:
+        c.execute("create table if not exists commandes_idem (cle text primary key, oid text, quand real)")
+        c.execute("insert or replace into commandes_idem values (?,?,?)", (cle, oid, time.time()))
 
 
 @bp.post("/api/commandes")
 def order_create():
     data = request.get_json(force=True, silent=True) or {}
+    deja, url_deja, cle_idem = commande_en_double(data)
+    if deja:
+        log(f"commande {deja} : panier renvoyé en double, paiement existant réutilisé")
+        return jsonify(id=deja, url=url_deja or f"/creer?commande={deja}&test=1", deja=True)
     form, err = A.parse_book(data)
     if err:
         return jsonify(erreur=err), 400
@@ -301,6 +359,13 @@ def order_create():
                 form["couverture_apercu"] = p
         except Exception as e:
             log(f"aperçu {c.get('apercu')} non repris : {e}")
+    import cartes_cadeaux as CC
+    carte = None
+    if CC.est_code(c.get("code_promo")):            # carte cadeau saisie dans le champ du code promo
+        k, err = CC.utilisable(c.get("code_promo"))
+        if err:
+            return jsonify(erreur=err), 400
+        carte, c = k["code"], dict(c, code_promo=None)
     promo = paiement.promo_valide(c.get("code_promo"))
     if c.get("code_promo") and not promo:
         return jsonify(erreur="Ce code promo n'existe pas."), 400
@@ -332,9 +397,18 @@ def order_create():
             livre["enfants"][str(k)] = {"form": fa, "dossier": sous.name, "guides": {x: p.name for x, p in g.items()},
                                         "apercus": {x: p.name for x, p in pv.items()}}
     (folder / "livre.json").write_text(json.dumps(livre, ensure_ascii=False), encoding="utf-8")
-    db.create(id=oid, formule=formule, email=email, adresse=addr, statut="attente_paiement",
-              montant=paiement.total(formule, addr.get("pays"), calendrier=avec_cal, coloriage=avec_colo, objets=objs, promo=promo, ebook=ebook), origine=oid,
+    montant = paiement.total(formule, addr.get("pays"), calendrier=avec_cal, coloriage=avec_colo, objets=objs, promo=promo, ebook=ebook)
+    db.create(id=oid, formule=formule, email=email, adresse=addr, statut="attente_paiement", montant=montant, origine=oid,
               numero=0 if formule in NON_LIVRES else 1)
+    m_carte = CC.reserver(carte, oid, montant) if carte else 0
+    if m_carte:                                     # montant encaissé = total moins la carte ; la carte figure dans le livre.json
+        db.update(oid, montant=montant - m_carte)
+        livre["carte_cadeau"] = {"code": carte, "montant": m_carte}
+        (folder / "livre.json").write_text(json.dumps(livre, ensure_ascii=False), encoding="utf-8")
+    if m_carte and m_carte >= montant:             # tout est réglé par la carte : pas de paiement Stripe
+        noter_idem(cle_idem, oid)
+        confirm_paid(oid)
+        return jsonify(id=oid, url=f"/creer?commande={oid}&carte=1")
     try:
         import suivi
         suivi.noter_paiement(c.get("v"), oid)                   # parcours du visiteur : il est allé jusqu'au paiement
@@ -345,16 +419,20 @@ def order_create():
     except Exception as e:
         log(f"commande {oid} : rattachement au compte impossible : {e}")
     if not paiement.configured():
+        noter_idem(cle_idem, oid)
         return jsonify(id=oid, url=f"/creer?commande={oid}&test=1")
     try:
         sid, url = paiement.checkout(oid, formule, email, base_url(), pays=addr.get("pays"), calendrier=paiement.avec_calendrier(formule, avec_cal),
                                      coloriage=avec_colo and formule != "coloriage", objets=objs, promo=promo,
-                                     remise_cents=paiement.remise(formule, addr.get("pays"), calendrier=avec_cal, coloriage=avec_colo, objets=objs, promo=promo, ebook=ebook),
-                                     ebook=ebook)
+                                     remise_cents=paiement.remise(formule, addr.get("pays"), calendrier=avec_cal, coloriage=avec_colo, objets=objs, promo=promo, ebook=ebook) + m_carte,
+                                     ebook=ebook, remise_nom=f"Carte cadeau {carte}" if m_carte else None)
     except paiement.StripeError as e:
         db.update(oid, statut="erreur", erreur=str(e))
+        if m_carte:
+            CC.liberer(oid)
         return jsonify(erreur=str(e)), 502
     db.update(oid, stripe_session=sid)
+    noter_idem(cle_idem, oid)
     return jsonify(id=oid, url=url)
 
 
@@ -538,6 +616,16 @@ def confirm_paid(oid, stripe_sub=None):
         return False
     o = db.get(oid)
     log(f"commande {oid} payée ({o['formule']})")
+    try:
+        import cartes_cadeaux
+        cartes_cadeaux.consommer(oid)
+    except Exception as e:
+        log(f"commande {oid} : carte cadeau non consommée ({e})")
+    try:
+        import affiliation
+        affiliation.apres_paiement(oid)             # code partenaire sur la commande : commission « en attente », à valider par Alex
+    except Exception as e:
+        log(f"commande {oid} : partenaire non noté ({e})")
     if o["formule"] == "relie":                   # livre relié du parcours : fichier déjà figé à la commande, déduction consommée
         import parcours
         parcours.apres_paiement_relie(oid)

@@ -504,6 +504,12 @@ def api_saisons():
     return jsonify(saisons.api())
 
 
+import pilotage  # noqa: E402  tableau de bord commercial + export CSV
+app.register_blueprint(pilotage.bp)
+import cartes_cadeaux  # noqa: E402  cartes cadeaux : préparées, actives seulement avec CARTES_CADEAUX=1
+app.register_blueprint(cartes_cadeaux.bp)
+import affiliation  # noqa: E402  partenaires : liens, codes, commissions à valider (aucun paiement automatique)
+app.register_blueprint(affiliation.bp)
 import housses  # noqa: E402  housses de porte personnalisées : démo privée (HOUSSES_DEMO=1 ou accès admin), rien en vente
 app.register_blueprint(housses.bp)
 

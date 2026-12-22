@@ -1132,8 +1132,8 @@ function vueParcours() {
 }
 
 /* ================================================================ navigation */
-const TABS = [['tableau', '🏠', 'Tableau de bord'], ['commandes', '📚', 'Commandes'], ['rentabilite', '💶', 'Rentabilité'], ['factures', '🧾', 'Factures'], ['clients', '👥', 'Clients'], ['parcours', '📖', 'Créer son livre'], ['messages', '💬', 'Messages'], ['reglages', '⚙️', 'Réglages']];
-const VUES = { tableau: vueTableau, commandes: vueCommandes, rentabilite: vueRentabilite, factures: vueFactures, clients: vueClients, parcours: vueParcours, messages: vueMessages, reglages: vueReglages };
+const TABS = [['tableau', '🏠', 'Tableau de bord'], ['commandes', '📚', 'Commandes'], ['pilotage', '📈', 'Pilotage'], ['rentabilite', '💶', 'Rentabilité'], ['partenaires', '🤝', 'Partenaires'], ['cadeaux', '🎁', 'Cartes cadeaux'], ['factures', '🧾', 'Factures'], ['clients', '👥', 'Clients'], ['parcours', '📖', 'Créer son livre'], ['messages', '💬', 'Messages'], ['reglages', '⚙️', 'Réglages']];
+const VUES = { tableau: vueTableau, commandes: vueCommandes, pilotage: vuePilotage, partenaires: vuePartenaires, cadeaux: vueCadeaux, rentabilite: vueRentabilite, factures: vueFactures, clients: vueClients, parcours: vueParcours, messages: vueMessages, reglages: vueReglages };
 function render() {
   const nb = D.commandes.filter(o => AFAIRE.includes(etat(o).k)).length;
   const badge = { tableau: nb, factures: D.a_facturer || 0, messages: D.messages_non_lus || 0 };
@@ -1161,6 +1161,80 @@ async function load() {
   document.getElementById('hi').textContent = `${h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour'} Alex · ${nb ? nb + ' chose' + (nb > 1 ? 's' : '') + ' à faire' : 'tout roule'} · ${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
   if (!document.getElementById('dlg').open) render();
 }
+/* ================================================================ pilotage (données réelles ; estimations signalées) */
+let PIL = null, PIL_J = 30;
+function pilCharger() { fetch('/admin/api/pilotage' + Q + '&jours=' + PIL_J, { headers: H }).then(r => r.json()).then(x => { PIL = x; if (TAB === 'pilotage') render(); }); }
+function vuePilotage() {
+  if (!PIL) { pilCharger(); return '<div class="empty">Chargement…</div>'; }
+  const p = PIL, pc = (a, b) => b ? Math.round(100 * a / b) + ' %' : '–';
+  const k = (l, n, s) => `<div class="kpi"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s || ''}</div></div>`;
+  const prod = Object.entries(p.par_produit).sort((a, b) => b[1].ca - a[1].ca).map(([f, v]) => `<tr><td>${esc(FORMULE[f] || f)}</td><td class="r">${v.commandes}</td><td class="r">${v.payees}</td><td class="r">${pc(v.payees, v.commandes)}</td><td class="r">${eur(v.ca)}</td></tr>`).join('');
+  const src = Object.entries(p.sources).sort((a, b) => b[1].visiteurs - a[1].visiteurs).map(([s, v]) => `<tr><td>${esc(s)}</td><td class="r">${v.visiteurs}</td><td class="r">${v.paiement}</td><td class="r">${v.paye}</td><td class="r">${pc(v.paye, v.visiteurs)}</td></tr>`).join('');
+  const aff = (p.partenaires || []).map(a => `<tr><td>${esc(a.nom)}</td><td>${esc(a.code)}</td><td class="r">${a.n}</td><td class="r">${eur(a.ca)}</td><td class="r">${eur(a.com)}</td></tr>`).join('');
+  return `<div class="chips">${[7, 30, 90, 365].map(j => `<button class="${j === PIL_J ? 'on' : ''}" onclick="PIL_J=${j};PIL=null;render()">${j} jours</button>`).join('')}
+      <a class="btn" style="margin-left:auto" href="/admin/api/pilotage.csv${Q}&jours=${PIL_J}">⬇️ Export CSV (un jour par ligne)</a></div>
+    <div class="kpis">${k('Visiteurs', p.visiteurs, p.visiteurs_mobile + ' sur mobile')}${k('Créations commencées', p.creations_commencees, pc(p.creations_commencees, p.visiteurs) + ' des visiteurs')}
+      ${k('Créations terminées', p.creations_terminees, pc(p.creations_terminees, p.creations_commencees) + ' des commencées')}${k('Aperçus', p.apercus_demandes, p.apercus_prets + ' prêts')}
+      ${k('Paiements lancés', p.paiements_lances, p.paniers_abandonnes + ' abandonnés (plus de 2 h)')}${k('Commandes payées', p.commandes_payees, 'conversion ' + (p.conversion_visiteur_commande_pct ?? '–') + ' %')}</div>
+    <div class="kpis">${k("Chiffre d'affaires", eur(p.chiffre_affaires), 'panier moyen ' + eur(p.panier_moyen))}${k('Coût IA', (p.cout_ia_eur_estime).toFixed(2).replace('.', ',') + ' €', 'estimé (' + p.cout_ia_usd + ' $)')}
+      ${k('Fabrication connue', p.cout_fabrication_eur_connu.toFixed(2).replace('.', ',') + ' €', p.commandes_avec_cout_fabrication + ' commande(s) avec devis')}${k('Marge estimée', p.marge_estimee_eur.toFixed(2).replace('.', ',') + ' €', 'hors Stripe et TVA')}</div>
+    <div class="card"><h2 style="margin-top:0">Conversion par produit</h2><table><tr><th>Produit</th><th class="r">Paiements lancés</th><th class="r">Payés</th><th class="r">Taux</th><th class="r">CA</th></tr>${prod || '<tr><td colspan="5">Aucune commande sur la période.</td></tr>'}</table></div>
+    <div class="card"><h2 style="margin-top:0">Sources de trafic</h2><table><tr><th>Source</th><th class="r">Visiteurs</th><th class="r">Jusqu'au paiement</th><th class="r">Payé</th><th class="r">Conversion</th></tr>${src || '<tr><td colspan="5">Aucune visite mesurée.</td></tr>'}</table></div>
+    <div class="card"><h2 style="margin-top:0">Partenaires</h2><table><tr><th>Partenaire</th><th>Code</th><th class="r">Ventes</th><th class="r">CA hors livraison</th><th class="r">Commissions</th></tr>${aff || '<tr><td colspan="5">Aucun partenaire.</td></tr>'}</table></div>
+    <p class="meta">${p.notes.map(esc).join('<br>')}</p>`;
+}
+
+/* ================================================================ partenaires */
+let AFF = null;
+function affCharger() { fetch('/admin/api/affilies' + Q, { headers: H }).then(r => r.json()).then(x => { AFF = x; if (TAB === 'partenaires') render(); }); }
+async function affPost(url, body, ok) {
+  const j = await (await fetch(url + Q, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })).json().catch(() => ({ erreur: 'Erreur' }));
+  if (j.erreur) return toast('⚠️ ' + j.erreur); toast(ok || '✅ Fait'); AFF = null; render();
+}
+function affNouveau() {
+  const nom = prompt('Nom du partenaire :'); if (!nom) return;
+  const code = prompt('Son code (3 à 20 lettres ou chiffres, ex. MILO10) :'); if (!code) return;
+  const email = prompt('Son e-mail (sert à refuser ses propres achats) :', '') || '';
+  const taux = prompt('Commission en % du montant hors livraison (0 à 50) :', '10'); if (taux === null) return;
+  const remise = prompt('Remise offerte à ses contacts en % (0 à 50, 0 = code de suivi seul) :', '10'); if (remise === null) return;
+  affPost('/admin/api/affilies', { nom, code, email, taux, remise }, '🤝 Partenaire créé');
+}
+function vuePartenaires() {
+  if (!AFF) { affCharger(); return '<div class="empty">Chargement…</div>'; }
+  const site = location.origin, e2 = c => eur(c);
+  const st = { en_attente: '⏳ en attente', validee: '✅ validée', refusee: '🚫 refusée', annulee: '↩️ annulée', payee: '💸 payée' };
+  return `<div class="bandeau">🤝 <span>Aucun paiement automatique : tu valides chaque commission (au plus tôt ${AFF.delai} jours après la vente), puis tu la marques « payée » après ton propre virement.</span></div>
+    <div class="acts" style="margin:0 0 14px"><button class="btn gold" onclick="affNouveau()">➕ Nouveau partenaire</button><a class="btn" href="/admin/api/affilies.csv${Q}">⬇️ Export CSV</a></div>
+    ${AFF.affilies.length ? AFF.affilies.map(a => `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b style="font-size:18px">${esc(a.nom)}</b> ${a.actif ? '' : '<span class="pill p-grey">désactivé</span>'}<br>
+        <span class="meta">Code <b>${esc(a.code)}</b> · remise ${a.remise} % · commission ${a.taux} % · lien <code>${esc(site)}/p/${esc(a.code)}</code> · <a href="/partenaire/${esc(a.jeton)}" target="_blank">son espace</a></span></div>
+        <div class="acts" style="margin:0"><button class="btn" onclick="(()=>{const t=prompt('Commission %',${a.taux});if(t===null)return;const r=prompt('Remise %',${a.remise});if(r===null)return;affPost('/admin/api/affilies/${a.id}/reglages',{taux:t,remise:r})})()">⚙️ Taux</button>
+        <button class="btn" onclick="affPost('/admin/api/affilies/${a.id}/${a.actif ? 'desactiver' : 'activer'}')">${a.actif ? '⏸️ Désactiver' : '▶️ Activer'}</button></div></div>
+      <div class="kpis" style="margin:10px 0">${[['Clics', a.clics], ['Ventes', a.ventes], ['Conversion', a.conversion != null ? a.conversion + ' %' : '–'], ['CA', e2(a.ca)], ['En attente', e2(a.en_attente)], ['Validées', e2(a.validee)], ['Payées', e2(a.payee)]].map(([l, n]) => `<div class="kpi"><div class="l">${l}</div><div class="n" style="font-size:20px">${n}</div></div>`).join('')}</div>
+      ${a.lignes.length ? `<table><tr><th>Date</th><th>Commande</th><th class="r">Base</th><th class="r">Commission</th><th>Statut</th><th></th></tr>${a.lignes.map(v => `<tr><td>${quand(v.cree)}</td><td><code>${esc(v.commande)}</code></td><td class="r">${e2(v.base)}</td><td class="r">${e2(v.commission)}</td><td>${st[v.statut] || esc(v.statut)}${v.motif ? `<br><span class="meta">${esc(v.motif)}</span>` : ''}</td>
+        <td class="r" style="white-space:nowrap">${v.statut === 'en_attente' ? `<button class="btn" onclick="affPost('/admin/api/affilies/${a.id}/valider',{commande:'${v.commande}'})">Valider</button> <button class="btn" onclick="(()=>{const m=prompt('Motif du refus :','');if(m===null)return;affPost('/admin/api/affilies/${a.id}/refuser',{commande:'${v.commande}',motif:m})})()">Refuser</button>` : v.statut === 'validee' ? `<button class="btn" onclick="if(confirm('Tu as fait le virement toi-même ?'))affPost('/admin/api/affilies/${a.id}/payee',{commande:'${v.commande}'})">Marquer payée</button>` : ''}</td></tr>`).join('')}</table>` : '<p class="meta">Aucune vente pour l\'instant.</p>'}</div>`).join('') : '<div class="empty"><div class="big">🤝</div>Aucun partenaire. Crée le premier : il reçoit son lien, son code et son espace de suivi.</div>'}`;
+}
+
+/* ================================================================ cartes cadeaux */
+let KDO = null;
+function kdoCharger() { fetch('/admin/api/cartes' + Q, { headers: H }).then(r => r.json()).then(x => { KDO = x; if (TAB === 'cadeaux') render(); }); }
+async function kdoNouvelle() {
+  const montant = prompt('Montant de la carte en euros (5 à 500) :', '30'); if (!montant) return;
+  const pour = prompt('Pour qui ? (facultatif)', '') || '', de = prompt('De la part de ? (facultatif)', '') || '', message = prompt('Petit message (facultatif)', '') || '';
+  const j = await (await fetch('/admin/api/cartes' + Q, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ montant, pour, de, message }) })).json().catch(() => ({ erreur: 'Erreur' }));
+  if (j.erreur) return toast('⚠️ ' + j.erreur);
+  try { await navigator.clipboard.writeText(j.lien); } catch (_) {}
+  toast('🎁 Carte ' + j.code + ' créée, lien copié'); KDO = null; render();
+}
+function vueCadeaux() {
+  if (!KDO) { kdoCharger(); return '<div class="empty">Chargement…</div>'; }
+  const st = { active: '🟢 active', epuisee: '⚪️ utilisée', annulee: '🚫 annulée' };
+  return `${KDO.actif ? '' : `<div class="bandeau">🎁 <span>Les cartes cadeaux ne sont pas encore acceptées au paiement : ajoute <b>CARTES_CADEAUX=1</b> dans Railway après avoir validé la durée de validité (${KDO.validite_mois} mois, variable CARTE_VALIDITE_MOIS) et le traitement comptable avec ton comptable.</span></div>`}
+    <div class="acts" style="margin:0 0 14px"><button class="btn gold" onclick="kdoNouvelle()">➕ Émettre une carte</button><a class="btn" href="/admin/api/cartes.csv${Q}">⬇️ Export CSV</a></div>
+    ${KDO.cartes.length ? `<div class="card"><table><tr><th>Code</th><th>Créée</th><th class="r">Montant</th><th class="r">Solde</th><th>Pour</th><th>Statut</th><th>Utilisations</th><th></th></tr>${KDO.cartes.map(k => `<tr><td><code>${esc(k.code)}</code></td><td>${quand(k.cree)}</td><td class="r">${eur(k.montant)}</td><td class="r">${eur(k.solde)}</td><td>${esc(k.pour || '')}</td><td>${st[k.statut] || esc(k.statut)}</td>
+      <td class="meta">${k.usages.map(u => `${esc(u.commande)} : ${eur(u.montant)} (${esc(u.statut)})`).join('<br>') || '–'}</td>
+      <td class="r" style="white-space:nowrap"><a class="btn" target="_blank" href="/carte-cadeau/${esc(k.jeton)}">🖨️ Carte</a> ${k.statut === 'active' ? `<button class="btn" onclick="if(confirm('Annuler la carte ${esc(k.code)} ?'))fetch('/admin/api/cartes/${esc(k.code)}/annuler${Q}',{method:'POST',headers:H}).then(()=>{KDO=null;render()})">Annuler</button>` : ''}</td></tr>`).join('')}</table></div>` : '<div class="empty"><div class="big">🎁</div>Aucune carte émise.</div>'}`;
+}
+
 TAB = VUES[location.hash.slice(1)] ? location.hash.slice(1) : 'tableau';
 load();
 setInterval(() => { if (!document.hidden && D && !['rentabilite', 'reglages'].includes(TAB)) load(); }, 15000);

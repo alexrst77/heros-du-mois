@@ -1042,6 +1042,11 @@ __BARRE__
   }));
   /* housses de porte : carte affichée seulement pendant la démo privée (sinon absente) */
   fetch('/api/housses').then(r => r.json()).then(h => { if (h && !h.actif && $('housses')) $('housses').hidden = true; }).catch(() => {});
+  /* lien partenaire ou de pub (?promo=CODE) : le code suit le visiteur jusqu'au créateur, visible et modifiable au paiement */
+  { const pr = new URLSearchParams(location.search).get('promo');
+    if (pr && /^[A-Za-z0-9]{3,30}$/.test(pr)) { try { sessionStorage.setItem('promo', pr.toUpperCase()); } catch (_) {}
+      document.querySelectorAll('a[href^="/creer"]').forEach(a => { const u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('promo', pr.toUpperCase()); a.setAttribute('href', u.pathname + u.search + u.hash); });
+      document.querySelectorAll('form[action="/creer"]').forEach(f => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'promo'; i.value = pr.toUpperCase(); f.appendChild(i); }); } }
   /* vidéos de réactions : seulement de vraies vidéos listées dans reactions.json (section cachée sinon) */
   fetch('/static/vitrine/reactions.json').then(r => r.json()).then(j => { const v = (j.videos || []).filter(x => x && x.src); if (!v.length) return;
     $('reacL').innerHTML = v.map(x => `<figure><video src="${x.src}" poster="${x.affiche || ''}" controls playsinline preload="none"></video>${x.legende ? `<figcaption>${x.legende.replace(/</g, '&lt;')}</figcaption>` : ''}</figure>`).join('');

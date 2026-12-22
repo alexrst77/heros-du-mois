@@ -106,7 +106,7 @@ def checkout_libre(order_id, email, base_url, lignes_stripe, remise_cents=0, rem
         cp = _api("POST", "/coupons", {"amount_off": int(remise_cents), "currency": "eur", "duration": "once", "max_redemptions": 1,
                                        "name": (remise_nom or "Déduction")[:40], "metadata": {"commande": order_id}})
         data["discounts"] = [{"coupon": cp["id"]}]
-    s = _api("POST", "/checkout/sessions", data)
+    s = _api("POST", "/checkout/sessions", data, cle=f"checkout-{order_id}")
     return s["id"], s["url"]
 
 
@@ -173,6 +173,18 @@ def avec_calendrier(formule, calendrier):
 
 # Codes promo : PROMOS="FAMILLE:10,NOEL:15" dans Railway (pourcentage sur les créations, jamais sur la livraison)
 def promos():
+    """Codes promo : ceux du site (variable PROMOS) + ceux des partenaires actifs (remise 0 à 50 %, 0 = code de suivi seul)."""
+    out = promos_env()
+    try:
+        import affiliation
+        for k, v in affiliation.actifs().items():
+            out.setdefault(k, v)
+    except Exception:
+        pass
+    return out
+
+
+def promos_env():
     out = {}
     for x in os.getenv("PROMOS", "FAMILLE:10").split(","):
         if ":" in x:
@@ -281,10 +293,12 @@ def _flat(d, prefix=""):
     return out
 
 
-def _api(method, path, data=None):
+def _api(method, path, data=None, cle=None):
     body = urllib.parse.urlencode(_flat(data)).encode() if data else None
-    req = urllib.request.Request("https://api.stripe.com/v1" + path, data=body, method=method,
-                                 headers={"Authorization": "Bearer " + os.getenv("STRIPE_SECRET_KEY", "")})
+    h = {"Authorization": "Bearer " + os.getenv("STRIPE_SECRET_KEY", "")}
+    if cle:                                   # clé d'idempotence : un double envoi ne crée jamais deux sessions de paiement
+        h["Idempotency-Key"] = cle
+    req = urllib.request.Request("https://api.stripe.com/v1" + path, data=body, method=method, headers=h)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read().decode())
@@ -296,7 +310,8 @@ def _api(method, path, data=None):
         raise StripeError(f"Stripe : {msg}")
 
 
-def checkout(order_id, formule, email, base_url, pays="FR", calendrier=False, coloriage=False, objets=(), promo=None, remise_cents=0, ebook=False, retour=None):
+def checkout(order_id, formule, email, base_url, pays="FR", calendrier=False, coloriage=False, objets=(), promo=None, remise_cents=0, ebook=False, retour=None,
+             remise_nom=None):
     """Paiement unique : les livres (quantité × prix du livre), le calendrier s'il y en a un, puis la livraison sur une ligne
     à part (si elle n'est pas offerte)."""
     f = FORMULES[formule]
@@ -334,13 +349,15 @@ def checkout(order_id, formule, email, base_url, pays="FR", calendrier=False, co
             "metadata": {"commande": order_id, "formule": formule}, "payment_intent_data": {"metadata": {"commande": order_id}},
             "success_url": f"{retour or base_url + '/creer?x=1'}&commande={order_id}&session_id={{CHECKOUT_SESSION_ID}}",
             "cancel_url": f"{retour or base_url + '/creer?x=1'}&commande={order_id}&annule=1"}
-    if remise_cents > 0:              # code promo : coupon Stripe à usage unique, du montant exact de la remise
-        c, pct = promo_valide(promo)
+    if remise_cents > 0:              # code promo et/ou carte cadeau : coupon Stripe à usage unique, du montant exact
+        p = promo_valide(promo)
+        nom = " + ".join(x for x in ((f"Code {p[0]} (-{p[1]} %)" if p else None), remise_nom) if x) or "Remise"
         cp = _api("POST", "/coupons", {"amount_off": int(remise_cents), "currency": "eur", "duration": "once", "max_redemptions": 1,
-                                       "name": f"Code {c} (-{pct} %)", "metadata": {"commande": order_id}})
+                                       "name": nom[:40], "metadata": {"commande": order_id}}, cle=f"coupon-{order_id}")
         data["discounts"] = [{"coupon": cp["id"]}]
-        data["metadata"]["code_promo"] = c
-    s = _api("POST", "/checkout/sessions", data)
+        if p:
+            data["metadata"]["code_promo"] = p[0]
+    s = _api("POST", "/checkout/sessions", data, cle=f"checkout-{order_id}")
     return s["id"], s["url"]
 
 

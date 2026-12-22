@@ -5,7 +5,7 @@
 - Le détail vient de ce qui a été encaissé (lignes enregistrées à la commande) ; une facture émise n'est jamais modifiée.
 - Franchise en base : « TVA non applicable, art. 293 B du CGI ». Régime réel : HT, TVA par taux, TTC (taux réglés dans l'admin).
 - Refusée tant que le vendeur n'est pas identifié (nom, adresse, SIRET) : une facture sans ces mentions n'est pas valable."""
-import json, time, threading, sqlite3
+import json, os, time, threading, sqlite3
 from pathlib import Path
 import commandes as db, paiement, legal
 
@@ -58,8 +58,9 @@ def lignes_commande(o, livre_json):
                                 coloriage=bool(f.get("coloriage")), objets=f.get("objets") or [], promo=f.get("code_promo"), ebook=bool(f.get("ebook")))
         except KeyError:
             L = []
-    if sum(q * u for _, q, u, _ in L) != (o["montant"] or 0):
-        L = [("Commande Mon Héros du Mois (créations personnalisées)", 1, o["montant"] or 0, "livre")]
+    carte = int(((livre_json or {}).get("carte_cadeau") or {}).get("montant") or 0)   # carte cadeau = moyen de paiement, pas une remise
+    if sum(q * u for _, q, u, _ in L) != (o["montant"] or 0) + carte:
+        L = [("Commande Mon Héros du Mois (créations personnalisées)", 1, (o["montant"] or 0) + carte, "livre")]
     return [list(x) for x in L]
 
 
@@ -80,9 +81,12 @@ def calcul(lignes, vendeur):
     return {"lignes": out, "tva": tva, "total_ttc": total_ttc, "total_ht": sum(x["total_ht"] for x in out), "reel": reel}
 
 
-def paiement_reel(o):
-    """Vrai paiement Stripe (mode live). Les paiements de test (carte 4242) et simulés ne donnent jamais de facture."""
-    return (o.get("stripe_session") or "").startswith("cs_live_")
+def paiement_reel(o, livre_json=None):
+    """Vrai paiement Stripe (mode live). Les paiements de test (carte 4242) et simulés ne donnent jamais de facture.
+    Commande entièrement réglée par carte cadeau : réelle si le site est en paiement réel."""
+    if (o.get("stripe_session") or "").startswith("cs_live_"):
+        return True
+    return bool(((livre_json or {}).get("carte_cadeau") or {}).get("montant")) and os.getenv("STRIPE_SECRET_KEY", "").startswith("sk_live_")
 
 
 def emettre(oid, livre_json):
@@ -92,9 +96,10 @@ def emettre(oid, livre_json):
         raise FactureError("commande introuvable")
     if (o["origine"] or oid) != oid:
         raise FactureError("la facture se fait sur la commande d'origine (celle qui porte le paiement)")
-    if o["statut"] == "attente_paiement" or not o["montant"] or (o["formule"] or "").startswith("essai"):
+    carte = int(((livre_json or {}).get("carte_cadeau") or {}).get("montant") or 0)
+    if o["statut"] == "attente_paiement" or not ((o["montant"] or 0) + carte) or (o["formule"] or "").startswith("essai"):
         raise FactureError("seulement pour une commande payée (pas un essai, pas un test)")
-    if not paiement_reel(o):
+    if not paiement_reel(o, livre_json):
         raise FactureError("paiement de test (Stripe en mode test ou simulé) : pas de facture, pour garder une numérotation sans trou")
     deja = de_commande(oid)
     if deja:
@@ -116,7 +121,7 @@ def emettre(oid, livre_json):
         try:
             c.execute("insert into factures (numero, commande, cree, date_vente, client, lignes, total, regime, vendeur) values (?,?,?,?,?,?,?,?,?)",
                       (numero, oid, time.time(), o["cree"], json.dumps(client, ensure_ascii=False), json.dumps(L, ensure_ascii=False),
-                       o["montant"], v["regime_tva"], json.dumps(vend, ensure_ascii=False)))
+                       (o["montant"] or 0) + carte, v["regime_tva"], json.dumps(vend, ensure_ascii=False)))
         except sqlite3.IntegrityError:
             pass
     f = de_commande(oid)

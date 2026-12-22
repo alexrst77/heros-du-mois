@@ -505,7 +505,8 @@
   const prixObjets = () => objetsChoisis().filter(k => k !== S.commande.formule).reduce((t, k) => t + OBJ[k].prix, 0);   // l'objet « formule » est déjà dans F[formule].prix
   const brutC = () => (F[S.commande.formule] || F.pack6).prix + prixCalAjout() + prixColoAjout() + prixObjets() + (ebookAjout() ? GR.ebook.ajout * F[S.commande.formule].livres : 0);
   const remiseC = () => S.commande.promo && S.commande.promo.pourcent ? Math.round(brutC() * S.commande.promo.pourcent / 100) : 0;   // code promo : sur les créations, pas sur la livraison
-  const totalC = () => brutC() - remiseC() + port();
+  const carteC = () => S.commande.promo && S.commande.promo.carte ? Math.min(S.commande.promo.solde || 0, Math.max(0, brutC() - remiseC() + port())) : 0;   // carte cadeau : déduite du total, livraison comprise
+  const totalC = () => brutC() - remiseC() + port() - carteC();
   const THEMES = ["Accepter la différence", "Aller chez le dentiste", "Aller chez le médecin", "Apprendre à attendre", "Apprendre à partager", "Devenir propre", "Dire au revoir à la tétine", "Dire la vérité", "Dormir dans son grand lit", "Gérer la colère", "Goûter de nouveaux aliments", "La confiance en soi", "La peur du noir", "La politesse", "La rentrée à l'école", "L'arrivée d'un petit frère ou d'une petite sœur", "Le premier jour à la crèche", "Les cauchemars", "Les écrans : savoir s'arrêter", "Les émotions", "Oser se faire des amis", "Partir en vacances", "Prendre soin de la nature", "Quand papa et maman se séparent", "Ranger sa chambre", "Se brosser les dents", "S'habiller tout seul", "Un déménagement", "Une aventure pour rire"].sort((a, b) => a.localeCompare(b, 'fr'));
   const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const AN = new Date().getFullYear(), ANNEES = Array.from({ length: 13 }, (_, i) => AN - i);      // de 0 à 12 ans (tout-petits compris)
@@ -545,8 +546,9 @@
     document.getElementById('lienCompte').textContent = 'Mon compte ✓';
   }
   let SAUVE = '';
-  { const qp = new URLSearchParams(location.search).get('promo');      // lien de pub : /creer?promo=FAMILLE
-    if (qp) fetch('/api/promo?code=' + encodeURIComponent(qp)).then(r => r.ok ? r.json() : null).then(j => { if (j) { S.commande.promo = { code: j.code, pourcent: j.pourcent }; save(); render(); } }).catch(() => {}); }
+  { let qp = new URLSearchParams(location.search).get('promo');      // lien de pub ou partenaire : /creer?promo=FAMILLE
+    if (!qp) { try { qp = sessionStorage.getItem('promo'); } catch (_) {} } else { try { sessionStorage.setItem('promo', qp.toUpperCase()); } catch (_) {} }
+    if (qp) fetch('/api/promo?code=' + encodeURIComponent(qp)).then(r => r.ok ? r.json() : null).then(j => { if (j) { S.commande.promo = { code: j.code, pourcent: j.pourcent, carte: !!j.carte, solde: j.solde || 0 }; save(); render(); } }).catch(() => {}); }
   document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'promoIn') { ev.preventDefault(); const b = document.querySelector('[data-promo]'); if (b) b.click(); } });
   async function sauverHeros(auto) {
     if (!ME.connecte || !(S.enfant.prenom || '').trim()) return false;
@@ -1215,8 +1217,9 @@
           objetsChoisis().map(k => `<div><span>${OBJ_INFO[k].court} <small>(livraison comprise)</small> <button type="button" class="lien petit" data-objet="${k}">retirer</button></span><span style="white-space:nowrap">${eur2(OBJ[k].prix)}</span></div>`).join('') +
           (remiseC() ? `<div class="remise"><span>Code ${esc(c.promo.code)} (-${c.promo.pourcent} %) <button type="button" class="lien petit" data-promo-retirer="1">retirer</button></span><span>− ${eur2(remiseC())}</span></div>` : '') +
           (OBJ[c.formule] ? `<div><span>Livraison</span><span><b class="offert">comprise</b></span></div>` : !physique() ? `<div><span>Livraison</span><span><b class="offert">par e-mail</b></span></div>` : (c.pays === 'RE' ? (v => `<div><span>Livraison vers La Réunion <small>(prix de l'imprimeur, sans marge)</small></span><span>${typeof v === 'number' ? eur2(v) : v && v.err ? '<b>indisponible</b>' : 'calcul…'}</span></div>`)(portReel()) : `<div><span>Livraison (un seul colis${c.pays !== 'FR' ? ', hors France' : ''})</span><span>${pt ? eur2(pt) : '<b class="offert">offerte</b>'}</span></div>`)) +
+          (carteC() ? `<div class="remise"><span>Carte cadeau ${esc(c.promo.code)} <button type="button" class="lien petit" data-promo-retirer="1">retirer</button></span><span>− ${eur2(carteC())}</span></div>` : '') +
           `<div class="tot"><span>Total</span><span>${eur2(totalC())}</span></div>` +
-          (c.promo ? '' : `<details class="promo" ${OUVERT.promo ? 'open' : ''} data-ouv="promo"><summary>Vous avez un code promo ?</summary><div class="promo-l"><input type="text" id="promoIn" maxlength="30" placeholder="Votre code" autocapitalize="characters"><button type="button" class="btn petit" data-promo="1">Appliquer</button></div><p class="promo-err" id="promoErr"></p></details>`) +
+          (c.promo ? '' : `<details class="promo" ${OUVERT.promo ? 'open' : ''} data-ouv="promo"><summary>Vous avez un code promo ou une carte cadeau ?</summary><div class="promo-l"><input type="text" id="promoIn" maxlength="30" placeholder="Votre code" autocapitalize="characters"><button type="button" class="btn petit" data-promo="1">Appliquer</button></div><p class="promo-err" id="promoErr"></p></details>`) +
           (n && n < 6 && !isEbook() && !f.grand && !isMulti() && c.pays !== 'RE' ? `<div class="vers6"><div class="vers6-t">Plus que <b>${6 - n} livre${6 - n > 1 ? 's' : ''}</b> pour la livraison offerte, et ${eur2(F.pack6.prix_livre)} le livre</div>` +
             `<div class="vers6-b"><i style="width:${Math.round(n / 6 * 100)}%"></i></div><button type="button" class="lien petit" data-pack-go="pack6">Passer à 6 livres (${eur2(F.pack6.prix)})</button></div>` : '') + `</div>`; })() +
       (offres.length ? `<div class="offres"><div class="offres-h">Pour compléter l'univers de ${pr} <span>créations : même colis, sans frais de port en plus · objets : livraison comprise</span></div>${offres.join('')}</div>` : '') +
@@ -1272,7 +1275,7 @@
       const v = ($('promoIn').value || '').trim(); if (!v) return;
       b.disabled = true;
       fetch('/api/promo?code=' + encodeURIComponent(v)).then(r => r.json().then(j => ({ ok: r.ok, j }))).then(({ ok, j }) => {
-        if (ok) { S.commande.promo = { code: j.code, pourcent: j.pourcent }; save(); render(); }
+        if (ok) { S.commande.promo = { code: j.code, pourcent: j.pourcent, carte: !!j.carte, solde: j.solde || 0 }; save(); render(); }
         else { $('promoErr').textContent = j.erreur || 'Code invalide.'; b.disabled = false; }
       }).catch(() => { $('promoErr').textContent = 'Vérification impossible, réessayez.'; b.disabled = false; });
       return;
