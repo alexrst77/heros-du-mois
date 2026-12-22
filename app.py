@@ -498,6 +498,12 @@ import campagnes  # noqa: E402
 app.register_blueprint(campagnes.bp)
 import parcours  # noqa: E402  parcours « Créer son livre » : numérique d'abord, relié ensuite
 app.register_blueprint(parcours.bp)
+@app.get("/api/saisons")
+def api_saisons():
+    import saisons
+    return jsonify(saisons.api())
+
+
 import housses  # noqa: E402  housses de porte personnalisées : démo privée (HOUSSES_DEMO=1 ou accès admin), rien en vente
 app.register_blueprint(housses.bp)
 

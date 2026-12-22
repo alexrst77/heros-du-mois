@@ -611,6 +611,7 @@
   const anneeCal = () => { const [y, m] = S.calendrier.debut.split('-').map(Number); return m === 1 ? String(y) : `${y}-${y + 1}`; };
   const moisLib = d => { const [y, m] = d.split('-').map(Number); return MOIS[m - 1].replace(/^./, c => c.toUpperCase()) + ' ' + y; };
   fetch('/api/housses').then(r => r.json()).then(h => { window.HOUSSES_DEMO = !!(h && h.demo); }).catch(() => {});
+  fetch('/api/saisons').then(r => r.json()).then(j => { window.SAISON = j; }).catch(() => {});
   const save = () => { SAUVE = ''; try { localStorage.setItem('heros-avatar', JSON.stringify(S)); } catch (_) {}
     try { const pn = ((S.enfant || {}).prenom || '').trim(); if (pn) sessionStorage.setItem('mhm_prenom_session', pn.slice(0, 20)); } catch (_) {} };
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1223,7 +1224,7 @@
       (!physique() ? `<div class="delai"><b>E-book envoyé par e-mail sous 48 h</b><span>Créé juste après le paiement, peaufiné par notre équipe, puis envoyé avec un lien de téléchargement (aussi dans « Mon compte »). Vous pourrez commander la version imprimée plus tard, sans le recréer.</span></div>` :
       (c.pays === 'RE' ? `<div class="delai"><b>Livraison à La Réunion</b><span>Vous payez le prix exact de l'envoi chez notre imprimeur, sans marge (pas de livraison offerte). Le colis part de chez notre imprimeur : comptez un délai plus long qu'en métropole, avec un numéro de suivi dès l'expédition. Des taxes locales (octroi de mer) peuvent être demandées à la réception.${objetsChoisis().length ? ' <b>La gourde, la tasse et le sac ne sont pas encore livrés à La Réunion : retirez-les pour commander.</b>' : ''}</span></div>` :
       `<div class="delai"><b>Livraison estimée : ${delai()}</b>` +
-      `<span>${(() => { const d = new Date(); return d.getMonth() >= 9 && d < new Date(d.getFullYear(), 11, 1) ? 'Commandée avant le 1er décembre, elle arrive pour Noël. ' : ''; })()}${nbCrea() > 1 || F[c.formule].livres > 1 ? 'Création et finitions, impression, puis un seul colis' : 'Création et finitions, impression, puis expédition'} : 7 à 15 jours ouvrés.${objetsChoisis().length ? ' Les objets arrivent dans un colis à part, dans les mêmes délais.' : ''}</span></div>`)) +
+      `<span>${(window.SAISON && SAISON.noel && SAISON.noel.phase === 'avant') ? 'Commandée avant le 1er décembre, elle arrive pour Noël. ' : (window.SAISON && SAISON.noel && SAISON.noel.phase === 'tard') ? 'Commandée maintenant, elle arrivera après Noël. ' : ''}${nbCrea() > 1 || F[c.formule].livres > 1 ? 'Création et finitions, impression, puis un seul colis' : 'Création et finitions, impression, puis expédition'} : 7 à 15 jours ouvrés.${objetsChoisis().length ? ' Les objets arrivent dans un colis à part, dans les mêmes délais.' : ''}</span></div>`)) +
       `<label class="toggle" style="margin-bottom:12px"><input type="checkbox" data-chk="cadeau" ${c.cadeau ? 'checked' : ''}> C'est pour offrir</label>` +
       (c.cadeau ? `<div class="kdo">` +
         G('De la part de', inp('cadeau_de', 'Mamie Jo, Tonton Karim…', 'maxlength="40"')) +

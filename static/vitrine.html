@@ -399,6 +399,9 @@ __LDJSON__
   footer a { color:var(--encre-2); }
   footer .pied-l { flex-basis:100%; display:flex; flex-wrap:wrap; gap:8px 20px; padding-bottom:14px; border-bottom:1px solid var(--trait); font-weight:700; }
   @media (prefers-reduced-motion: reduce) { .luciole { animation:none; } .livre { transition:none; } }
+  .reac { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-top:24px; } .reac video { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:18px; background:#000; } .reac figcaption { font-size:14px; color:var(--encre-2); margin-top:6px; }
+  .f-prix { margin:2px 0 8px; } .f-prix b { font:800 26px/1.1 var(--texte); } .f-prix span { display:block; font-size:14px; color:var(--encre-2); margin-top:3px; }
+  .prix-ouv { margin:14px 0 0; font:700 17px/1.4 var(--texte); color:var(--encre); } .prix-ouv b { font-size:22px; } .prix-ouv span { font-weight:600; color:var(--encre-2); display:block; font-size:15px; }
   .noel { background:var(--encre); color:#FFF7E8; text-align:center; font:600 14px/1.4 var(--texte); padding:9px 16px; }
   .noel b { color:var(--luciole); }
   /* ------------------------------------------------ accueil boutique : titre + rayon des créations */
@@ -737,7 +740,8 @@ __LDJSON__
   <div class="wrap ouv-in">
     <div class="ouv-txt">
       <h1 id="h1"><span class="h1-k">Livre personnalisé pour enfant<span class="sr"> : </span></span>Une histoire unique, écrite pour votre enfant</h1>
-      <p class="intro">Il en est le héros, avec son doudou et ses animaux. Vous choisissez son apparence, l'univers de l'aventure et ce que l'histoire lui raconte. Nous l'illustrons, l'imprimons et vous l'envoyons.</p>
+      <p class="intro">Il en est le héros, avec son doudou, ses animaux, ses frères et sœurs. Vous composez son avatar, choisissez l'univers et ce que l'histoire lui raconte. Nous l'illustrons, le relisons, l'imprimons et vous l'envoyons.</p>
+      <p class="prix-ouv">Livre relié <b data-px="livre">27,90 €</b> <span>+ livraison · aperçu de sa couverture offert avant de payer</span></p>
     </div>
     <div class="scene3d" id="scene3d" aria-hidden="true">
       <div class="halo"></div>
@@ -764,7 +768,7 @@ __LDJSON__
         <button class="genre" type="submit" name="genre" value="fille"><img src="/static/avatars/enfant-long-lisse.webp" alt="" width="56" height="56"><span>Une fille</span></button>
         <button class="genre" type="submit" name="genre" value="garcon"><img src="/static/avatars/enfant-court-lisse.webp" alt="" width="56" height="56"><span>Un garçon</span></button>
       </div>
-      <p class="essai-n">Gratuit et sans inscription. Vous voyez sa couverture avant de payer.</p>
+      <p class="essai-n">Commencer est gratuit et sans inscription. Vous ne payez qu'à la fin, après avoir vu sa couverture.</p>
     </form>
   </div>
   <svg class="collines" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path class="c1" d="M0 70 C 200 20 380 30 560 60 S 900 110 1120 60 S 1360 20 1440 40 V120 H0z"/><path class="c2" d="M0 96 C 240 60 420 70 640 92 S 1020 120 1240 88 S 1400 76 1440 84 V120 H0z"/></svg>
@@ -868,12 +872,14 @@ __LDJSON__
     <div class="formules quatre">
       <div class="formule">
         <h3>1 livre</h3>
+        <p class="f-prix" data-pack="livre"></p>
         <p class="sous">Pour découvrir ou offrir.</p>
         <ul><li>Relié, couverture rigide</li><li>L'univers ou la fête de votre choix</li></ul>
         <a class="btn clair" href="/creer?formule=livre">Créer ce livre</a>
       </div>
       <div class="formule">
         <h3>3 livres</h3>
+        <p class="f-prix" data-pack="pack3"></p>
         <p class="sous">Trois aventures, un même héros.</p>
         <ul><li>3 univers différents</li><li>Numérotés 1, 2, 3 pour sa collection</li></ul>
         <a class="btn clair" href="/creer?formule=pack3">Choisir 3 livres</a>
@@ -881,6 +887,7 @@ __LDJSON__
       <div class="formule phare">
         <span class="etiq">Notre conseil</span>
         <h3>6 livres</h3>
+        <p class="f-prix" data-pack="pack6"></p>
         <p class="sous">De quoi lire pendant six mois.</p>
         <ul><li>Livraison offerte</li><li>À offrir, avec votre petit mot imprimé</li></ul>
         <a class="btn" href="/creer?formule=pack6">Choisir 6 livres</a>
@@ -888,6 +895,7 @@ __LDJSON__
       <div class="formule">
         <span class="etiq">Le meilleur prix</span>
         <h3>12 livres</h3>
+        <p class="f-prix" data-pack="pack12"></p>
         <p class="sous">Une aventure pour chaque mois.</p>
         <ul><li>Livraison offerte</li><li>La collection numérotée de 1 à 12</li></ul>
         <a class="btn clair" href="/creer?formule=pack12">Choisir 12 livres</a>
@@ -950,6 +958,7 @@ __LDJSON__
   </div>
 </section>
 
+<section class="bloc" id="reactions" hidden aria-labelledby="reacT"><div class="wrap"><h2 id="reacT">Le moment où ils le découvrent</h2><p class="sous">Des vidéos partagées par des parents, avec leur accord.</p><div class="reac" id="reacL"></div></div></section>
 <section class="bloc doux" id="avisBloc" hidden>
   <div class="wrap">
     <h2>Ce qu'en disent les familles</h2>
@@ -1014,8 +1023,8 @@ __BARRE__
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* bandeau de Noël : affiché d'octobre au 1er décembre (date limite de commande) */
-  { const d = new Date(), lim = new Date(d.getFullYear(), 11, 1); if (d.getMonth() >= 9 && d < lim) $('noel').hidden = false; }
+  /* bandeau de Noël : affiché seulement avant la date limite (règle unique côté serveur, saisons.py) */
+  fetch('/api/saisons').then(r => r.json()).then(j => { if (j.noel && j.noel.phase === 'avant') $('noel').hidden = false; }).catch(() => {});   // dates : saisons.py
   /* le livre 3D s'ouvre quand on arrive sur la section des livres (et pas pendant qu'on est en haut de la page) */
   { const sc = $('scene3d');
     if (!sc) {} else if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { sc.classList.add('anim'); io.disconnect(); } }, { threshold: .45 }); io.observe(sc); }
@@ -1033,6 +1042,17 @@ __BARRE__
   }));
   /* housses de porte : carte affichée seulement pendant la démo privée (sinon absente) */
   fetch('/api/housses').then(r => r.json()).then(h => { if (h && !h.actif && $('housses')) $('housses').hidden = true; }).catch(() => {});
+  /* vidéos de réactions : seulement de vraies vidéos listées dans reactions.json (section cachée sinon) */
+  fetch('/static/vitrine/reactions.json').then(r => r.json()).then(j => { const v = (j.videos || []).filter(x => x && x.src); if (!v.length) return;
+    $('reacL').innerHTML = v.map(x => `<figure><video src="${x.src}" poster="${x.affiche || ''}" controls playsinline preload="none"></video>${x.legende ? `<figcaption>${x.legende.replace(/</g, '&lt;')}</figcaption>` : ''}</figure>`).join('');
+    $('reactions').hidden = false; }).catch(() => {});
+  /* packs : prix réels et économie calculée sur le prix des livres (même source que le paiement) */
+  fetch('/api/tarifs').then(r => r.json()).then(t => {
+    const F = t.formules, u = F.livre.prix_livre, e = c => (c / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' €';
+    document.querySelectorAll('[data-pack]').forEach(el => { const f = F[el.dataset.pack]; if (!f) return;
+      const eco = u * f.livres - f.prix;
+      el.innerHTML = `<b>${e(f.prix)}</b>` + (f.livres > 1 ? `<span>soit ${e(f.prix_livre)} le livre${eco > 0 ? ` · ${e(eco)} d'économie sur les livres` : ''}</span>` : '<span>+ livraison</span>'); });
+  }).catch(() => {});
   /* prix : une seule source (le serveur), au cas où ils changent */
   fetch('/api/tarifs').then(r => r.json()).then(t => {
     const e = c => (c / 100).toFixed(2).replace('.', ',') + ' €';

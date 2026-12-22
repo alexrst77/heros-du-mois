@@ -47,15 +47,15 @@ PAGES = {
 
     "livre-personnalise-noel": dict(
         titre="Livre personnalisé de Noël pour enfant",
-        desc="Un livre de Noël où votre enfant vit la magie de Noël avec son doudou et ses animaux. Illustré, relié, livré chez vous. Commandez avant le 1er décembre.",
+        desc="Un livre de Noël où votre enfant vit la magie de Noël avec son doudou et ses animaux. Illustré, relié, livré chez vous. [NOEL_DESC]",
         h1="Un livre de Noël dont votre enfant est le héros",
         kicker="Cadeau de Noël personnalisé",
         intro="Sous le sapin, un livre qui parle de lui : votre enfant, son doudou et ses animaux vivent la magie de Noël dans une histoire illustrée, imprimée et reliée à son prénom.",
         image=("/static/vitrine/univ/noel.webp", "Illustration de l'univers « La magie de Noël » d'un livre personnalisé"),
         cta=("Créer son livre de Noël", "/creer?fete=noel"),
         sections=[
-            ("Pour Noël, commandez avant le 1er décembre", [
-                "Chaque livre est créé après votre commande, vérifié et retravaillé, puis imprimé et expédié. Comptez 7 à 15 jours ouvrés : commandé avant le 1er décembre, il arrive pour Noël."]),
+            ("[NOEL_TITRE]", [
+                "Chaque livre est créé après votre commande, relu par notre équipe, puis imprimé et expédié. [NOEL_PHRASE]"]),
             ("Ce que contient le livre", [
                 "<ul><li>Une histoire de Noël écrite pour son âge, avec son prénom</li><li>Ses compagnons : son doudou, ses animaux, ses frères et sœurs</li><li>18 pages illustrées, couverture rigide</li><li>Votre petit mot imprimé au dos si c'est un cadeau</li></ul>"]),
             ("À offrir avec le reste de son univers", [
@@ -63,7 +63,7 @@ PAGES = {
             ("Comment c'est fait", [IA]),
         ],
         faq=[("Peut-on l'offrir de la part des grands-parents ?", "Oui : cochez « C'est pour offrir », indiquez de la part de qui et un petit mot, imprimé au dos du livre."),
-             ("Jusqu'à quand commander pour Noël ?", "Jusqu'au 1er décembre pour une livraison en France avant Noël."),
+             ("Jusqu'à quand commander pour Noël ?", "[NOEL_FAQ]"),
              ("Le livre parle-t-il seulement de Noël ?", "Oui, l'histoire se passe pendant les fêtes. Vous pouvez aussi commander d'autres aventures dans d'autres univers, avec le même héros.")],
         liens=["cadeau-personnalise-enfant", "livre-personnalise-enfant", "calendrier-personnalise-enfant"]),
 
@@ -272,7 +272,7 @@ def _livraison():
                             "la vérification et les retouches par notre équipe, l'impression, puis l'expédition.</li>"
                             "<li><b>Objets</b> (gourde, tasse, sac à dos) : fabriqués par un atelier partenaire, ils arrivent dans un colis à part, dans les mêmes délais.</li>"
                             "<li><b>E-book</b> : envoyé par e-mail sous 48 h, avec un lien de téléchargement (aussi dans « Mon compte »).</li>"
-                            "<li><b>Pour Noël</b> : commandez avant le 1er décembre.</li></ul>"]),
+                            "<li><b>Pour Noël</b> : [NOEL_FAQ]</li></ul>"]),
             ("Les frais de livraison", [t, "Un seul colis pour les livres, le calendrier et le cahier de coloriage d'une même commande. Les objets ont la livraison comprise dans leur prix. "
                                            "Le montant exact de la livraison s'affiche toujours avant le paiement."]),
             ("Où livrons-nous ?", ["France métropolitaine, La Réunion, Belgique, Luxembourg, Suisse et Monaco.",
@@ -373,7 +373,7 @@ PAGES.update({
                  h1="Centre d'aide", kicker="Questions fréquentes", intro="Les réponses aux questions les plus fréquentes. Une autre question ? Écrivez-nous, un humain vous répond.",
                  image=("/static/vitrine/photo_07.webp", "Un livre personnalisé dans sa boîte cadeau"), cta=("Nous écrire", "/#contact"), sections=[
                      ("Créer son livre", ["<ul><li>L'avatar se compose sur le site, sans photo, en quelques minutes.</li><li>Vous voyez gratuitement l'aperçu de sa couverture avant de payer.</li><li>Vous choisissez le thème et le monde de chaque livre, ou nous les proposons.</li></ul>"]),
-                     ("Livraison", ["Comptez 7 à 15 jours ouvrés : création, vérification et retouches, impression, expédition avec suivi. Pour Noël, commandez avant le 1er décembre. Livraison en France, à La Réunion, en Belgique, au Luxembourg, à Monaco et en Suisse."]),
+                     ("Livraison", ["Comptez 7 à 15 jours ouvrés : création, vérification et retouches, impression, expédition avec suivi. [NOEL_COURT] Livraison en France, à La Réunion, en Belgique, au Luxembourg, à Monaco et en Suisse."]),
                      ("Paiement", ["Par carte, en une seule fois, via Stripe : nous ne voyons jamais votre carte. Aucun abonnement."]),
                      ("Un souci avec votre livre ?", ["Livre abîmé ou défaut d'impression : envoyez-nous une photo dans les 30 jours, nous le réimprimons sans frais. Le livre étant personnalisé, il n'y a pas de droit de rétractation (voir les <a href=\"/cgv\">conditions de vente</a>)."]),
                      ("Les données de votre enfant", ["Elles servent uniquement à créer ses créations. Nous ne les partageons pas et nous les effaçons après la livraison (voir la <a href=\"/confidentialite\">politique de confidentialité</a>)."]),
@@ -533,7 +533,8 @@ def barre(href="/creer", texte="Créer son avatar gratuitement"):
 
 
 def rendre(slug):
-    p = PAGES[slug]
+    import saisons
+    p = saisons.remplacer(PAGES[slug])           # annonces saisonnières selon la date du jour (jamais d'annonce expirée)
     b = base()
     url = f"{b}/{slug}"
     ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -544,7 +545,7 @@ def rendre(slug):
     if slug in PRODUIT_DE:
         ld.append(ld_produit(PRODUIT_DE[slug], b))
     if slug in CONSTRUIRE:
-        p = dict(p, sections=CONSTRUIRE[slug]() + p["sections"])
+        p = dict(p, sections=saisons.remplacer(CONSTRUIRE[slug]()) + p["sections"])
     sections = "".join(f"<h2>{escape(h)}</h2>" + "".join(x if x.startswith("<") else f"<p>{x}</p>" for x in paras) for h, paras in p["sections"])
     faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in p["faq"])
     voir = "".join(f'<li><a href="/{k}">{escape(COURT[k])}</a></li>' for k in p["liens"])
