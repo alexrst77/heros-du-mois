@@ -2,7 +2,7 @@
 """Pages d'atterrissage pour Google : une page par recherche (livre personnalisé, Noël, anniversaire, doudou, calendrier…).
 
 Chaque page a son titre, sa description, son H1, un vrai contenu (ce qu'on reçoit, comment ça marche, questions) et des liens vers
-la création et vers les autres pages. Aucun avis, aucun chiffre inventé ; aucun prix affiché (comme l'accueil)."""
+la création et vers les autres pages. Aucun avis, aucun chiffre inventé ; les prix affichés viennent de la grille du paiement (`prix_livre`)."""
 import functools
 from pathlib import Path
 import os, re, json, time
@@ -10,7 +10,7 @@ from html import escape
 from flask import Blueprint, Response, request
 
 bp = Blueprint("seo", __name__)
-MAJ = "2026-12-22"        # date de dernière modification du contenu (sitemap)
+MAJ = "2026-12-26"        # date de dernière modification du contenu (sitemap)
 
 
 def base():
@@ -257,6 +257,38 @@ def _eur(c):
     return f"{c / 100:.2f}".replace(".", ",") + " €"
 
 
+def prix_livre():
+    """Prix du livre relié, de sa livraison en France métropolitaine, du total livré et du PDF : calculés par les mêmes fonctions que le paiement."""
+    import paiement as P
+    livre, port = P.FORMULES["livre"]["prix"], P.frais_port("livre", "FR")
+    return {"livre": _eur(livre), "port": _eur(port), "livre_total": _eur(livre + port), "pdf": _eur(P.PRIX_EBOOK)}
+
+
+# Pages avec un accès au feuilletage de l'accueil : (livre ouvert à l'arrivée ou None = le choix des trois livres, texte du bouton)
+FEUILLETER = {"livre-anniversaire-personnalise": (None, "Feuilleter un exemple"),
+              "livre-emotions-enfant": ("leo", "Feuilleter « Léo », sur la peur du noir"),
+              "livre-doudou-personnalise": ("noe", "Feuilleter « Noé » et son ours en peluche")}
+
+
+def _bouton_feuilleter(slug):
+    if slug not in FEUILLETER:
+        return ""
+    livre, texte = FEUILLETER[slug]
+    return f'<a class="btn ghost" href="/{"?exemple=" + livre if livre else ""}#feuilleter">{escape(texte)}</a>'
+
+
+def _sous_cta(slug):
+    """Sous le bouton principal : prix livré (pages du livre), et ce qu'on voit gratuitement avant de payer."""
+    gratuit = "Gratuit pour commencer, sans inscription. Vous voyez sa couverture avant de payer."
+    if PRODUIT_DE.get(slug) != "livre":
+        return f'<p class="ia-l">{gratuit}</p>'
+    x = prix_livre()
+    if slug in FEUILLETER:
+        gratuit = "Les livres à feuilleter sont des exemples. L'aperçu de sa couverture à lui est gratuit, sans inscription, avant de payer."
+    return (f'<p class="prix-p"><b>{x["livre_total"]} livré</b> en France métropolitaine, hors options<span>Livre relié {x["livre"]} + livraison {x["port"]}. '
+            f'Version PDF seule : {x["pdf"]}, envoyée par e-mail.</span></p><p class="ia-l">{gratuit}</p>')
+
+
 def _port_lignes(g):
     """Frais de livraison, lus dans la grille de prix (une seule source pour /tarifs et /livraison)."""
     return [("1 livre, un calendrier ou un cahier seul", _eur(g["port_fr"]["1"])), ("2 à 5 livres", _eur(g["port_fr"]["3"])),
@@ -479,6 +511,8 @@ h1{font:400 clamp(32px,4.6vw,52px)/1.08 var(--titre);margin:0 0 16px;letter-spac
 .intro{font-size:19px;color:var(--encre-2);margin:0 0 24px;max-width:56ch}
 .tete img{width:100%;height:auto;border-radius:24px;border:2px solid var(--encre);box-shadow:8px 8px 0 var(--luciole);aspect-ratio:1;object-fit:cover}
 .ia-l{font:800 14px/1.4 var(--texte);color:var(--encre-2);margin:14px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:14px}
+.prix-p{margin:18px 0 0;font:700 16px/1.45 var(--texte);color:var(--encre)}.prix-p b{font-size:21px}.prix-p span{display:block;font-weight:600;font-size:15px;color:var(--encre-2)}
 .corps{display:grid;grid-template-columns:1fr;gap:6px;max-width:780px;padding-bottom:30px}
 .corps h2{font:400 clamp(26px,3vw,34px)/1.15 var(--titre);margin:30px 0 8px}
 .corps p,.corps li{color:var(--encre-2)}.corps ul{padding-left:20px}.corps li{margin:4px 0}
@@ -653,8 +687,8 @@ def rendre(slug):
 <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › {escape(COURT[slug])}</nav>
 <section class="tete">
   <div><span class="kick">{escape(p['kicker'])}</span><h1>{escape(p['h1'])}</h1><p class="intro">{escape(p['intro'])}</p>
-    <a class="btn" href="{p['cta'][1]}">{escape(p['cta'][0])}</a>
-    <p class="ia-l">Gratuit pour commencer, sans inscription. Vous voyez sa couverture avant de payer.</p></div>
+    <div class="acts"><a class="btn" href="{p['cta'][1]}">{escape(p['cta'][0])}</a>{_bouton_feuilleter(slug)}</div>
+    {_sous_cta(slug)}</div>
   <img src="{p['image'][0]}" alt="{escape(p['image'][1])}" width="{_dims(p['image'][0])[0]}" height="{_dims(p['image'][0])[1]}" fetchpriority="high">
 </section>
 <section class="corps">{sections}</section>

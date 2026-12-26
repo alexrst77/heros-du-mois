@@ -215,4 +215,13 @@ ok(st["papier_inclus"] and not st["pdf_ouvert"], "Mon livre : livre imprimé inc
 ok(c.post(f"/api/mon-livre/{pid2}/commander-relie", json={}, headers=H2).status_code == 409 and c.post(f"/api/mon-livre/{pid2}/textes", json={}, headers=H2).status_code == 409,
    "livre imprimé déjà commandé : pas de relié avec déduction ni de correction en libre-service")
 
+# prix livré et feuilletage (accueil et pages) : toujours calculés avec la grille du paiement
+import seo
+px = seo.prix_livre(); acc = c.get("/").get_data(as_text=True)
+ok(px["livre_total"] == seo._eur(paiement.FORMULES["livre"]["prix"] + paiement.frais_port("livre", "FR")) and px["livre_total"] + " livré" in acc and "__PX_" not in acc, "accueil : prix livré calculé, aucun repère oublié")
+ok('href="#feuilleter">Feuilleter un exemple' in acc and 'name="genre" value="fille"' in acc, "accueil : feuilleter un exemple, à côté du bouton de création")
+for s_ in seo.PAGES:
+    h = c.get("/" + s_).get_data(as_text=True)
+    ok((px["livre_total"] + " livré" in h) == (seo.PRODUIT_DE.get(s_) == "livre") and ("class=\"btn ghost\" href=\"/" in h) == (s_ in seo.FEUILLETER), f"/{s_} : prix livré et feuilletage là où il faut")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)

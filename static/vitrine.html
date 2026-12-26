@@ -278,11 +278,12 @@ __LDJSON__
   .mono .face .bande .folio { font-size:3cqw; margin-top:1.5cqw; }
   .mono .face.couv .tc b { font-size:12cqw; } .mono .face.couv .tc span { font-size:5cqw; margin-top:1.2cqw; }
   .mono .face.dos { padding:10cqw; } .mono .face.dos h3 { font-size:6.5cqw; margin-bottom:4cqw; } .mono .face.dos p { font-size:4.2cqw; margin-bottom:2cqw; }
-  .lecture { display:none; }
+  /* grand écran : le texte est déjà dans le livre ; ce bloc (description de l'illustration + texte) sert aux lecteurs d'écran */
+  .lecture:not([hidden]) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   @media (max-width:760px) {
     .flip { margin-top:28px; perspective:1400px; } .ouvrir { margin-top:16px; font-size:15px; }
     .livre-o.ferme { transform:translateX(-25%) scale(1); }
-    .lecture:not([hidden]) { display:block; margin:18px auto 0; max-width:560px; background:var(--papier); color:#2B2622; border-radius:14px;
+    .lecture:not([hidden]) { position:relative; width:auto; height:auto; overflow:visible; clip:auto; margin:18px auto 0; max-width:560px; background:var(--papier); color:#2B2622; border-radius:14px;
                padding:16px 18px; font:400 16px/1.55 Georgia, "Iowan Old Style", serif; box-shadow:0 18px 40px -24px rgba(0,0,0,.6); }
     .lecture h3 { font:400 20px/1.2 var(--titre); color:var(--encre); margin:0 0 8px; } .lecture p { margin:0 0 .6em; white-space:pre-line; }
   }
@@ -570,6 +571,8 @@ __LDJSON__
   .genre:hover { transform:translateY(-1px); } .genre:active { transform:translateY(4px); box-shadow:none; }
   .genre img { width:44px; height:44px; background:#fff; }
   .essai-n { font-size:14.5px; color:var(--encre-2); margin:14px 0 0; }
+  .ouv .prix-ouv { color:#fff; } .ouv .prix-ouv b { color:var(--soleil); } .ouv .prix-ouv span { color:#DCE3FF; }      /* clair sur la nuit */
+  .ouv .essai-f { display:flex; margin:16px 0 0; }
   .ouv .scene3d { height:460px; }
   .ouv .halo { background:radial-gradient(circle, rgba(255,232,168,.55) 0%, rgba(255,232,168,0) 62%); }
   .ouv .ombre { background:radial-gradient(closest-side, rgba(10,14,40,.6), transparent); }
@@ -741,7 +744,7 @@ __LDJSON__
     <div class="ouv-txt">
       <h1 id="h1"><span class="h1-k">Livre personnalisé pour enfant<span class="sr"> : </span></span>Une histoire unique, écrite pour votre enfant</h1>
       <p class="intro">Il en est le héros, avec son doudou, ses animaux, ses frères et sœurs. Vous composez son avatar, choisissez l'univers et ce que l'histoire lui raconte. Nous l'illustrons, le relisons, l'imprimons et vous l'envoyons.</p>
-      <p class="prix-ouv">Livre relié <b data-px="livre">27,90 €</b> <span>+ livraison · aperçu de sa couverture offert avant de payer</span></p>
+      <p class="prix-ouv"><b>__PX_LIVRE_TOTAL__ livré</b> en France métropolitaine, hors options <span>Livre relié __PX_LIVRE__ + livraison __PX_PORT__ · version PDF seule __PX_PDF__</span></p>
     </div>
     <div class="scene3d" id="scene3d" aria-hidden="true">
       <div class="halo"></div>
@@ -768,7 +771,8 @@ __LDJSON__
         <button class="genre" type="submit" name="genre" value="fille"><img src="/static/avatars/enfant-long-lisse.webp" alt="" width="56" height="56"><span>Une fille</span></button>
         <button class="genre" type="submit" name="genre" value="garcon"><img src="/static/avatars/enfant-court-lisse.webp" alt="" width="56" height="56"><span>Un garçon</span></button>
       </div>
-      <p class="essai-n">Commencer est gratuit et sans inscription. Vous ne payez qu'à la fin, après avoir vu sa couverture.</p>
+      <a class="btn ghost petit essai-f" href="#feuilleter">Feuilleter un exemple</a>
+      <p class="essai-n">Commencer est gratuit et sans inscription. Vous ne payez qu'à la fin, après avoir vu l'aperçu de sa couverture à lui.</p>
     </form>
   </div>
   <svg class="collines" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path class="c1" d="M0 70 C 200 20 380 30 560 60 S 900 110 1120 60 S 1360 20 1440 40 V120 H0z"/><path class="c2" d="M0 96 C 240 60 420 70 640 92 S 1020 120 1240 88 S 1400 76 1440 84 V120 H0z"/></svg>
@@ -822,7 +826,7 @@ __LDJSON__
     <div class="lecteur" id="lecteur" hidden>
     <p class="sous" id="sousLivre"></p>
     <div class="flip" id="flip">
-      <div class="livre-o ferme" id="livreO" tabindex="0" aria-label="Livre à feuilleter"></div>
+      <div class="livre-o ferme" id="livreO" tabindex="0" role="group" aria-label="Livre à feuilleter"></div>
       <span class="ouvrir" id="ouvrir">Cliquez pour ouvrir le livre</span>
     </div>
     <div class="lecture" id="lecture" hidden></div>
@@ -1075,6 +1079,42 @@ __BARRE__
      Sur grand écran : livre 3D (feuille j = faces 2j et 2j+1). Sur téléphone : une double page à la fois. */
   const V = '/static/vitrine/', pad = n => String(n).padStart(2, '0');
   const ptxt = (h, ps, n) => `${h ? `<h3>${esc(h)}</h3>` : ''}${ps.map(x => `<p>${esc(x)}</p>`).join('')}<span class="folio">${n}</span>`;
+  /* ce que montre chaque double page (textes alternatifs, lus par les lecteurs d'écran) */
+  const DESC = {
+   "leo": [
+    "Léo, assis dans son lit, serre son lapin en tissu ; sa maman ouvre la porte et montre le manteau dont l'ombre ressemble à un ours.",
+    "Une luciole éclaire Léo et son lapin ; à côté du lit s'ouvre une forêt de lianes lumineuses, avec un ruisseau et un petit pont.",
+    "Dans la forêt, Léo serre son lapin et s'arrête devant une vieille souche coiffée de fougères, éclairée par la luciole.",
+    "Léo, accroupi avec son lapin, découvre un hérisson caché sous une feuille rousse, au bord du ruisseau.",
+    "Léo avance vers un petit pont de bois ; le hérisson et la luciole l'attendent plus loin, sous la lune.",
+    "Sous le grand saule, Léo tend la main vers la luciole, le hérisson à ses côtés ; de petites lumières dorment dans les feuilles.",
+    "Léo berce son lapin contre lui ; le hérisson et la luciole l'écoutent pendant que les lucioles du saule s'allument.",
+    "Léo tourne sur lui-même en riant sous le saule illuminé ; le hérisson est installé près des racines, au bord de l'eau.",
+    "Léo s'endort contre son lapin, la luciole près de lui ; sa maman le regarde depuis la porte entrouverte."
+   ],
+   "mila": [
+    "Mila, assise sur son lit, écoute un coquillage lumineux ; sa fenêtre s'ouvre sur un monde sous-marin et un palais.",
+    "Mila, en combinaison de plongée corail, nage à la rencontre d'une grande tortue de mer, devant le palais.",
+    "Mila découvre une perle pâle dans un grand coquillage ouvert ; la tortue, inquiète, montre le palais de sa nageoire.",
+    "Mila tend la main à un hippocampe près d'algues violettes ; une lumière dorée brille à côté de la tortue.",
+    "Mila et la tortue soulèvent une branche couverte d'algues ; un crabe sort de son abri, sous une bulle de lumière rose.",
+    "Mila et la tortue s'approchent d'une arche de rochers ; derrière, un banc de poissons entoure une bulle irisée.",
+    "Mila guide trois lumières, dorée, rose et bleue, vers la perle, qui brille à nouveau de toutes ses couleurs.",
+    "Mila fait la fête avec l'hippocampe, le crabe et la tortue autour de la perle, devant le palais illuminé.",
+    "Mila dit au revoir à la tortue derrière un grand hublot, puis dort dans son lit en forme de coquillage."
+   ],
+   "noe": [
+    "Noé, dans son lit avec son ours en peluche, regarde par la fenêtre une petite étoile souriante dans le ciel.",
+    "Noé, en combinaison d'astronaute, son ours sur le dos, s'élance de sa fenêtre sur un sentier de lumière qui mène à la lune.",
+    "À genoux sur la lune, Noé montre avec l'étoile une constellation en forme de cerf-volant dont un coin est éteint.",
+    "Noé lève le bras vers le cerf-volant d'étoiles, bien trop haut ; son ours et la petite étoile sont près de lui.",
+    "Noé écoute de grands cristaux violets ; un chemin de lumière serpente vers une montagne en forme de croissant.",
+    "Noé caresse une comète endormie, à la longue traîne rose et dorée, sous le regard de l'étoile et de son ours.",
+    "Assis sur la traîne de la comète, son ours dans les bras, Noé glisse avec l'étoile vers la constellation.",
+    "Noé tend la main vers l'étoile, qui rejoint le cerf-volant d'étoiles enfin complet.",
+    "Noé salue l'étoile depuis sa fenêtre, puis s'endort dans son lit, son ours contre lui."
+   ]
+  };
   /* livres mis en page en doubles pages (une grande image par double page, texte en bas de chaque page) */
   function livrePdf(id, T, sous, dos, alt, sombre) {
     const im = i => V + `${id}_${pad(i)}.webp`, demi = (i, cote, n) => `<div class="pano ${cote}" style="background-image:url(${im(i)})"></div><div class="bande">${ptxt('', [T[n - 1]], n)}</div>`;
@@ -1087,7 +1127,7 @@ __BARRE__
   }
   /* livre dont on montre les vraies pages du PDF (mise en page exacte, texte en haut ou en bas selon la page) */
   function livrePages(id, T, sous, alt) {
-    const pg = n => `<img src="${V}${id}_p${pad(n)}.webp" alt="" loading="lazy" width="900" height="900">`;
+    const pg = n => `<img src="${V}${id}_p${pad(n)}.webp" alt="${n <= T.length ? esc(DESC[id][Math.ceil(n / 2) - 1]) : 'Quatrième de couverture'}" loading="lazy" width="900" height="900">`;
     return { sous, n: T.length / 2, img: i => V + `${id}_p${pad(2 * i - 1)}.webp`, mini: i => V + `${id}_${pad(i)}_s.webp?v=2`, pdf: true,
       couv: `<div class="face recto couv"><img loading="lazy" decoding="async" src="${V}${id}_00.webp?v=3" alt="${alt}" width="800" height="800"></div>`,
       gauche: i => pg(2 * i - 1),
@@ -1125,10 +1165,11 @@ __BARRE__
       }
     }
     livre.innerHTML = html; livre.classList.toggle('mono', mono);
+    livre.querySelectorAll('.feuille').forEach(f => f.setAttribute('aria-hidden', 'true'));      // la page ouverte est décrite et lue dans #lecture
     feuilles = [...livre.querySelectorAll('.feuille')]; F = feuilles.length; kk = 0;
     livre.classList.add('ferme'); livre.classList.remove('fin'); $('ouvrir').classList.remove('cache');
     $('ouvrir').textContent = grand.matches ? 'Cliquez pour ouvrir le livre' : 'Touchez ou glissez pour tourner les pages';
-    livre.setAttribute('aria-label', 'Livre : cliquez sur une page pour la tourner');
+    livre.setAttribute('aria-label', 'Livre à feuilleter : flèches gauche et droite, ou Entrée, pour tourner les pages');
     $('sousLivre').textContent = L.sous;
     minis.innerHTML = Array.from({ length: N }, (_, i) => `<button type="button" data-p="${i}" aria-label="Aller à la double page ${i + 1}"><img src="${L.mini(i + 1)}" alt="" loading="lazy" width="240" height="240"></button>`).join('');
     zs(); etat();
@@ -1153,7 +1194,8 @@ __BARRE__
     if (Date.now() - (tourner.swipe || 0) < 400) return;
     const f = e.target.closest('.feuille'); if (!f) return; const j = feuilles.indexOf(f); tourner(f.classList.contains('tournee') ? j : j + 1);
   });
-  livre.addEventListener('keydown', e => { if (e.key === 'ArrowRight') tourner(kk + 1); if (e.key === 'ArrowLeft') tourner(kk - 1); });
+  livre.addEventListener('keydown', e => { if (e.key === 'ArrowRight') tourner(kk + 1); if (e.key === 'ArrowLeft') tourner(kk - 1);
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tourner(kk + 1); } });
   let x0 = null;                                   // téléphone : glisser le doigt pour tourner
   livre.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   livre.addEventListener('touchend', e => {
@@ -1163,7 +1205,7 @@ __BARRE__
   function etat() {
     if (!L) return;
     const lec = $('lecture');
-    if (kk >= 1 && kk <= N) { lec.innerHTML = L.lire(kk); lec.hidden = false; } else lec.hidden = true;
+    if (kk >= 1 && kk <= N) { lec.innerHTML = `<p class="sr">Illustration : ${esc(DESC[cur][kk - 1])}</p>` + L.lire(kk); lec.hidden = false; } else lec.hidden = true;
     const sp = mono ? Math.ceil(kk / 2) - 1 : kk - 1;          // double page affichée (miniatures)
     $('compteur').textContent = kk === 0 ? 'Couverture' : kk === MAX() ? 'Fin' : mono ? `Page ${kk} sur ${2 * N}` : `Page ${kk} sur ${N}`;
     $('prev').disabled = kk === 0; $('next').disabled = false;
@@ -1187,11 +1229,16 @@ __BARRE__
   /* étal : un clic ouvre le livre et le centre à l'écran */
   $('etal').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (e.detail === 0) setTimeout(() => livre.focus({ preventScroll: true }), 60);      // ouvert au clavier : les flèches tournent tout de suite les pages
     $('etal').classList.add('choisi'); $('etal').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     if (cur !== b.dataset.l || kk >= MAX()) return ouvrirLivre(b.dataset.l);
     requestAnimationFrame(() => $('flip').scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'center' }));
     if (kk === 0) setTimeout(() => tourner(1), calme ? 0 : 750);
   };
+
+  /* lien depuis une page (/?exemple=leo#feuilleter) : le livre s'ouvre à l'arrivée */
+  { const ex = new URLSearchParams(location.search).get('exemple');
+    if (ex && Object.hasOwn(LIVRES, ex)) { if (document.readyState === 'complete') ouvrirLivre(ex); else addEventListener('load', () => ouvrirLivre(ex), { once: true }); } }
 
   /* formulaire de contact */
   $('contact').addEventListener('submit', async e => {

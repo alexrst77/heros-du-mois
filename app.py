@@ -295,6 +295,8 @@ def vitrine():
     base = (os.getenv("PUBLIC_URL") or request.host_url).rstrip("/")      # adresses absolues (partage, référencement)
     html = (ROOT / "static" / "vitrine.html").read_text(encoding="utf-8").replace("__BASE__", base)
     html = html.replace("__VERIF__", seo.balises_verification())       # Search Console (Google) et Bing Webmaster Tools
+    for cle, prix in seo.prix_livre().items():                        # prix calculés par le serveur (même source que le paiement)
+        html = html.replace(f"__PX_{cle.upper()}__", prix)
     html = html.replace("__LDJSON__", _ld_accueil(html, base))
     html = html.replace("__PIED__", seo.pied()).replace("__BARRE__", seo.barre())
     return Response(html, mimetype="text/html")
