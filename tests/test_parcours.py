@@ -215,6 +215,9 @@ ok(st["papier_inclus"] and not st["pdf_ouvert"], "Mon livre : livre imprimé inc
 ok(c.post(f"/api/mon-livre/{pid2}/commander-relie", json={}, headers=H2).status_code == 409 and c.post(f"/api/mon-livre/{pid2}/textes", json={}, headers=H2).status_code == 409,
    "livre imprimé déjà commandé : pas de relié avec déduction ni de correction en libre-service")
 
+pa = c.get("/livre-personnalise-par-age").get_data(as_text=True)
+ok([a["cle"] for a in cat["ages"]] == ["0-2", "3-5", "6-9", "10+"] and all(a["nom"] + " :" in pa and f"{a['mots'][0]} à {a['mots'][1]} mots" in pa for a in cat["ages"]), "âges : la page « par âge » dit la même chose que le configurateur")
+
 # prix livré et feuilletage (accueil et pages) : toujours calculés avec la grille du paiement
 import seo
 px = seo.prix_livre(); acc = c.get("/").get_data(as_text=True)
