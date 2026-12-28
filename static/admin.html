@@ -628,7 +628,7 @@ async function reecrireDlg(id, btn) {
   const c = prompt("Réécrire tout le texte avec l'IA (mêmes illustrations, ≈ 0,05 $, 1 à 2 min ; l'ancien texte est gardé).\n\n"
     + "Une demande en plus ? (facultatif) Ex. : « Malo va avoir 2 ans le 25 décembre, le jour de Noël : en parler dans l'histoire »", '');
   if (c === null) return;
-  const age = prompt("Âge réel de l'enfant, en années (facultatif : règle la longueur des phrases ; 1 pour un enfant d'un an et demi) :", '');
+  const age = prompt("Âge réel de l'enfant, en années (facultatif ; 1 pour un enfant d'un an et demi).\n\nLivre créé pas à pas : c'est l'âge du héros dans l'histoire, la longueur des textes suit l'âge du lecteur choisi à la commande.\nAutres livres : cet âge règle aussi la longueur des phrases.", '');
   if (age === null) return;
   btn.disabled = true;
   const r = await (await fetch(`/admin/api/${id}/reecrire${Q}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ consigne: c, age: age.trim() }) })).json();

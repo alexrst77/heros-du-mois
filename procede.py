@@ -595,7 +595,10 @@ CONSIGNES_AGE = {
 }
 
 
-def consigne_age(age):
+def consigne_age(age, tranche=None):
+    """Consigne d'écriture : la tranche du LECTEUR (configurateur) si elle est connue, sinon l'âge de l'enfant."""
+    if tranche in ("0-2", "3-5", "6-9", "10+"):
+        return CONSIGNES_AGE[{"0-2": "bebe", "3-5": "petit"}.get(tranche, "grand")]
     a = int(age or 5)
     return CONSIGNES_AGE["bebe" if a <= 2 else "petit" if a <= 5 else "grand"]
 
@@ -607,7 +610,8 @@ def reecrire(folder, consigne="", age=None):
     snap = json.loads((folder / "instantane.json").read_text(encoding="utf-8"))
     book = json.loads((folder / "livre.json").read_text(encoding="utf-8"))
     age = str(age or snap["age"])
-    lo, hi = word_range(age)
+    lo, hi = word_range(age, snap)
+    lecteur = consigne_age(age, parcours(snap).get("age_lecteur"))      # livre pas à pas : l'âge du lecteur, pas celui du héros
     brief = {"heros": snap["prenom"], "age": age, "theme_du_parent": snap["histoire"].get("theme"), "univers": snap["histoire"].get("univers"),
              "passions (donnée)": snap["histoire"].get("passions"), "titre_du_livre": book.get("title"),
              "personnages_configures": [{"nom": p["nom"], "type": p["type"], "role": p["role"]} for p in snap["personnages"]],
@@ -619,7 +623,7 @@ def reecrire(folder, consigne="", age=None):
             brief["personnage_invente_de_l_histoire"] = inv
     if consigne:
         brief["demande_de_l_editeur (à respecter, dans le cadre des images)"] = consigne
-    system = SYSTEM_REECRITURE.replace("{mots}", f"{lo} à {hi}") + "\n" + consigne_age(age)
+    system = SYSTEM_REECRITURE.replace("{mots}", f"{lo} à {hi}") + "\n" + lecteur
     texte = json.dumps(brief, ensure_ascii=False)
     if len((system + texte).encode()) > RALLONGE_MAX:
         raise ProcedeError("Livre trop long pour la borne de coût de la réécriture")
@@ -645,7 +649,7 @@ def reecrire(folder, consigne="", age=None):
             r2.setdefault("vu", r.get("vu"))
             r, probs = r2, verif(r2)
     if not [p for p in probs if "exactement 9" in p or "vide" in p]:      # 2e passe : l'éditeur coupe le flou et renforce l'histoire
-        ed_sys = SYSTEM_EDITEUR.replace("{age}", consigne_age(age) + f" Longueur : {lo} à {hi} mots par page, 7 lignes au plus.")
+        ed_sys = SYSTEM_EDITEUR.replace("{age}", lecteur + f" Longueur : {lo} à {hi} mots par page, 7 lignes au plus.")
         ed_user = json.dumps({"vu": r.get("vu"), "plan": r.get("plan"), "heros": snap["prenom"], "theme": snap["histoire"].get("theme"),
                               "demande_de_l_editeur": consigne or None,
                               "texte_propose": [{"id": i + 1, "gauche": a_, "droite": b_} for i, (a_, b_) in

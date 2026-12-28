@@ -315,4 +315,22 @@ s02 = consigne_story("0-2")
 ok("soit 2 phrases très courtes" in s02 and "8 à 16 mots" in s02 and "3 ou 4 phrases courtes" not in s02, "0 à 2 ans : 2 phrases très courtes, sans consigne contraire")
 ok(all("soit 3 ou 4 phrases courtes" in consigne_story(x) for x in ("3-5", "6-9", "10+", None)), "autres tranches et créateur d'origine : consigne inchangée")
 
+# correction C : réécriture depuis l'admin, longueur et consigne selon le lecteur (pas le héros)
+def consigne_reecriture(tranche, age_heros, saisi=None):
+    dos, vus_, garde = Path(tempfile.mkdtemp()), [], (P._chat_ecriture, P._images_livre, P.modele_reecriture)
+    pc_ = {"age_lecteur": tranche, "mots": C_.par_cle(C_.ages(), tranche)["mots"]} if tranche else {}
+    (dos / "instantane.json").write_text(json.dumps({"prenom": "Testo", "age": age_heros, "personnages": [], "histoire": {"parcours": pc_}}), encoding="utf-8")
+    (dos / "livre.json").write_text(json.dumps({"title": "T", "pages": []}), encoding="utf-8")
+    def faux(system, texte, *a): vus_.append((system, json.loads(texte)["age"])); raise RuntimeError("arrêt du test")
+    P._chat_ecriture, P._images_livre, P.modele_reecriture = faux, (lambda *a: []), (lambda: None)
+    try: P.reecrire(dos, "", saisi)
+    except RuntimeError: pass
+    finally: P._chat_ecriture, P._images_livre, P.modele_reecriture = garde
+    return vus_[0]
+for tr_, ag_, mots_, cle_ in (("0-2", "6", "8 à 16", "bebe"), ("3-5", "9", "20 à 32", "petit"), ("6-9", "2", "30 à 44", "grand"), ("10+", "4", "38 à 52", "grand"), (None, "6", "26 à 38", "grand"), (None, "1", "14 à 24", "bebe")):
+    s_, a_ = consigne_reecriture(tr_, ag_)
+    ok(f"{mots_} mots" in s_ and P.CONSIGNES_AGE[cle_] in s_ and a_ == ag_, f"réécriture : lecteur {tr_ or 'non précisé'}, héros de {ag_} ans -> {mots_} mots")
+s_, a_ = consigne_reecriture("0-2", "6", "7")
+ok("8 à 16 mots" in s_ and a_ == "7", "réécriture pas à pas : l'âge saisi dans l'admin change le héros, pas la longueur")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)
