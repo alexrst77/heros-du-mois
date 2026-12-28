@@ -364,4 +364,11 @@ ok([h.replace("&#39;", "'").replace("\xa0", " ").replace("&nbsp;", " ") for h in
 carte = re.search(r"<b>Le thème</b>.*?</li>", acc, re.S)
 ok(bool(carte) and '<a href="/livre-emotions-enfant">Voir le livre sur la peur du noir et les émotions</a>' in carte[0], "accueil, carte « Le thème » : lien vers la page émotions")
 
+# lot 8 : liens descriptifs vers les pages doudou et anniversaire, dans des sections existantes de l'accueil
+carte = re.search(r"<b>Ses compagnons</b>.*?</li>", acc, re.S)
+ok(bool(carte) and '<a href="/livre-doudou-personnalise">Découvrir le livre avec son doudou</a>' in carte[0], "accueil, carte « Ses compagnons » : lien vers la page doudou")
+occ = re.search(r'id="fetes".*?</section>', acc, re.S)
+ok(bool(occ) and """<p class="lien-occ"><a href="/livre-anniversaire-personnalise">Découvrir le livre d'anniversaire personnalisé</a></p>""" in occ[0], "accueil, occasions : lien vers la page anniversaire")
+ok(all(c.get(u).status_code == 200 for u in ("/livre-doudou-personnalise", "/livre-anniversaire-personnalise")), "pages doudou et anniversaire : réponse 200")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)
