@@ -273,4 +273,11 @@ for s_ in seo.PAGES:
 ok('class="btn" href="/creer?formule=livre">Créer son avatar gratuitement</a>' in c.get("/livre-personnalise-enfant").get_data(as_text=True), "page livre : bouton principal inchangé")
 ok("if (cible) cible.scrollIntoView()" in acc and "!bouge && !retour" in acc, "accueil : un lien vers une rubrique retombe juste après l'arrivée des cartes")
 
+# lot 5 : carte 6 livres, prix à l'unité et économie lisibles sur le bleu nuit
+def lum(h):
+    v = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; v = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in v]
+    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+clair, fond = re.search(r"\.formule\.phare \.f-prix span \{ color:(#\w{6})", acc), re.findall(r"--nuit:(#\w{6})", acc)[-1]
+ok(bool(clair) and ".formule.phare { background:var(--nuit)" in acc and (lum(clair[1]) + .05) / (lum(fond) + .05) >= 4.5, "accueil, carte 6 livres : prix à l'unité contrasté (4,5:1 au moins)")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)
