@@ -113,7 +113,7 @@ PAGES = {
     "livre-emotions-enfant": dict(
         titre="Livre enfant : peur du noir et émotions",
         desc="Un livre personnalisé pour accompagner votre enfant : peur du noir, colère, arrivée d'un petit frère, rentrée, propreté. Il est le héros de l'histoire.",
-        h1="Un livre pour l'aider à grandir, dont il est le héros",
+        h1="Peur du noir, colère, émotions : un livre dont il est le héros",
         kicker="Livres pour accompagner",
         intro="Quand l'enfant se reconnaît dans le héros, il entre plus facilement dans l'histoire. Choisissez le sujet qu'il vit en ce moment : l'histoire l'aborde avec douceur, à sa hauteur.",
         image=("/static/vitrine/photo_03.webp", "Un parent et son enfant lisent ensemble un livre illustré"),

@@ -357,4 +357,11 @@ ok("8 à 16 mots" in s_ and a_ == "7", "réécriture pas à pas : l'âge saisi d
 etiq, framb = re.search(r"\.formule\.phare \.etiq \{ background:var\(--framboise\); color:(#\w{6})", acc), re.findall(r"--framboise:(#\w{6})", acc)[-1]
 ok(bool(etiq) and (lum(framb) + .05) / (lum(etiq[1]) + .05) >= 5, "accueil, carte 6 livres : étiquette « Notre conseil » contrastée (5:1 au moins)")
 
+# lot 7 : page émotions, H1 qui annonce le sujet et lien descriptif dans la carte « Le thème » de l'accueil
+emo = c.get("/livre-emotions-enfant").get_data(as_text=True)
+h1s = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<h1[^>]*>(.*?)</h1>", emo, re.S)]
+ok([h.replace("&#39;", "'").replace("\xa0", " ").replace("&nbsp;", " ") for h in h1s] == ["Peur du noir, colère, émotions : un livre dont il est le héros"], "page émotions : H1 unique qui annonce le sujet")
+carte = re.search(r"<b>Le thème</b>.*?</li>", acc, re.S)
+ok(bool(carte) and '<a href="/livre-emotions-enfant">Voir le livre sur la peur du noir et les émotions</a>' in carte[0], "accueil, carte « Le thème » : lien vers la page émotions")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)
