@@ -905,7 +905,7 @@ def _start_book(oid, auto=False, reprise=False):
         form.pop("couverture_apercu", None)      # l'aperçu ne vaut que pour le livre 1 (ou celui de son enfant), dans l'univers vu
     if o.get("univers") and o["formule"] not in NON_LIVRES:   # livre de fête : univers imposé
         form = dict(form, univers=o["univers"])
-    if o["formule"] not in NON_LIVRES and U.cle_de(form.get("univers")) == "anniversaire":   # il a un an de plus le jour J
+    if o["formule"] not in NON_LIVRES and U.cle_de(form.get("univers")) == "anniversaire" and not (form.get("parcours") or {}).get("age_fete"):   # il a un an de plus le jour J (sauf âge à fêter saisi tel quel)
         try:
             depuis = int((time.time() - db.get(o["origine"] or oid)["cree"]) // (365.25 * 86400))
             form = dict(form, age=str(int(form["age"]) + 1 + depuis))

@@ -280,4 +280,24 @@ def lum(h):
 clair, fond = re.search(r"\.formule\.phare \.f-prix span \{ color:(#\w{6})", acc), re.findall(r"--nuit:(#\w{6})", acc)[-1]
 ok(bool(clair) and ".formule.phare { background:var(--nuit)" in acc and (lum(clair[1]) + .05) / (lum(fond) + .05) >= 4.5, "accueil, carte 6 livres : prix à l'unité contrasté (4,5:1 au moins)")
 
+# correction A : anniversaire, l'âge à fêter est repris tel que saisi ; anciennes commandes et créateur d'origine inchangés
+def age_fabrique(form_, cree=None):
+    vus_, garde = [], (B.db.get, B.load_book, B.enfant_du_livre, A.start_job, B.db.update, B.db.assign_volume, B.fabrication.est_finalise)
+    o_ = {"id": "tstage", "job_id": None, "origine": "tstage", "formule": "ebook", "numero": 1, "univers": None, "cree": cree or time.time(), "tentatives": 0}
+    B.db.get, B.load_book, B.enfant_du_livre = (lambda i_: dict(o_)), (lambda i_: (dict(form_), [])), (lambda o2: None)
+    A.start_job, B.db.update, B.db.assign_volume = (lambda j_, f_, *a, **k: vus_.append(f_)), (lambda *a, **k: None), (lambda i_: 1)
+    try: B._start_book("tstage")
+    finally: B.db.get, B.load_book, B.enfant_du_livre, A.start_job, B.db.update, B.db.assign_volume, B.fabrication.est_finalise = garde
+    return vus_[0]["age"]
+def form_age(age, sujet="anniversaire", fete=True):
+    t_ = next(x["cle"] for x in cat["themes"] if any(y["cle"] == sujet for y in x["sujets"]))
+    d_ = PC.nettoyer({**d_av, "theme": t_, "sujet": sujet, "heros": {**d_av["heros"], "age": age, "age_fete": fete}})
+    f_, e_ = PC.formulaire({"id": pid3, "donnees": d_}); assert f_, e_
+    return f_
+vieux_ = time.time() - 400 * 86400
+ok([age_fabrique(form_age(x)) for x in ("1", "6", "17")] == ["1", "6", "17"] and age_fabrique(form_age("6"), vieux_) == "6", "anniversaire : âge à fêter repris tel quel, même refabriqué un an après")
+ok(age_fabrique(form_age("6", fete=False)) == "7", "anniversaire : commande d'avant la correction (âge actuel) inchangée, un an de plus")
+ok(age_fabrique(form_age("6", "peur_noir")) == "6" and form_age("6", "peur_noir")["parcours"]["age_fete"] is False, "autre sujet : âge inchangé")
+ok(age_fabrique({"prenom": "Testo", "age": "6", "univers": "Mon anniversaire"}) == "7", "créateur d'origine : un an de plus, inchangé")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)

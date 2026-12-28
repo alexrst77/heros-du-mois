@@ -428,10 +428,10 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
 
   /* ---------------- le héros ---------------- */
   function vueHeros() {
-    const h = P.d.heros;
+    const h = P.d.heros, anniv = P.d.sujet === 'anniversaire';
     return `<div class="duo"><div class="champ"><label for="hp">Prénom</label><input type="text" id="hp" maxlength="20" autocomplete="off" value="${esc(h.prenom)}" placeholder="Ex. : Lina"></div>
-      <div class="champ"><label for="ha">Âge</label><input type="number" id="ha" min="0" max="17" inputmode="numeric" value="${esc(h.age)}" placeholder="5"></div></div>
-      <p class="aide" style="margin:-6px 0 14px">C'est l'âge du héros dans l'histoire. ${lecteur() ? `La longueur des textes suit l'âge du lecteur, choisi au début : ${esc(lecteur().nom)}.` : 'La longueur des textes suit l\'âge du lecteur, choisi au début.'}</p>
+      <div class="champ"><label for="ha">${anniv ? "Âge qu'il ou elle va fêter" : 'Âge'}</label><input type="number" id="ha" min="0" max="17" inputmode="numeric" value="${esc(h.age)}" placeholder="5"></div></div>
+      <p class="aide" style="margin:-6px 0 14px">${anniv ? 'C\'est l\'âge fêté dans l\'histoire, repris tel quel.' : 'C\'est l\'âge du héros dans l\'histoire.'} ${lecteur() ? `La longueur des textes suit l'âge du lecteur, choisi au début : ${esc(lecteur().nom)}.` : 'La longueur des textes suit l\'âge du lecteur, choisi au début.'}</p>
       <div class="champ"><span class="lab">C'est…</span><div class="pills">${[['fille', 'une fille'], ['garcon', 'un garçon']].map(([v, l]) => `<button type="button" class="pill" aria-pressed="${h.genre === v}" data-genre="${v}">${l}</button>`).join('')}</div></div>
       <div class="champ"><span class="lab">Dans le texte, on dit <span class="fac">facultatif</span></span><div class="pills">${[['il', '« il »'], ['elle', '« elle »'], ['prenom', 'son prénom, sans « il » ni « elle »']].map(([v, l]) => `<button type="button" class="pill" aria-pressed="${h.pronoms === v}" data-pron="${v}">${l}</button>`).join('')}</div></div>
       <span class="lab" style="font-weight:700;display:block;margin:6px 0 8px">Son apparence dans le livre</span>
@@ -447,6 +447,8 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   function apresHeros() {
     const h = P.d.heros;
     const maj = () => { sauver(); validerHeros(false); };
+    const fete = P.d.sujet === 'anniversaire';                      // le champ affiché demande l'âge à fêter : le serveur n'ajoute pas un an
+    if (!!h.age_fete !== fete) { h.age_fete = fete; sauver(); }
     $('hp').oninput = e => { h.prenom = e.target.value.replace(/^./, c => c.toUpperCase()); maj(); };
     $('ha').oninput = e => { h.age = e.target.value.replace(/\D/g, '').slice(0, 2); maj(); };
     $('hl').oninput = e => { h.passions = e.target.value; sauver(); };

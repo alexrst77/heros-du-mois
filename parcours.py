@@ -194,7 +194,7 @@ def nettoyer(d):
                     "passions": _txt(h.get("passions"), 120), "plat": _txt(h.get("plat"), 60), "details": _txt(h.get("details"), 120),
                     "voie": h.get("voie") if h.get("voie") in ("avatar", "photo") else "",
                     "avatar": h.get("avatar") if isinstance(h.get("avatar"), dict) else None,
-                    "photo": _txt(h.get("photo"), 20)}
+                    "photo": _txt(h.get("photo"), 20), "age_fete": h.get("age_fete") is True}
     perso = []
     for x in (d.get("personnages") or [])[:C.LIMITES["personnages_max"]]:
         if not isinstance(x, dict) or x.get("type") not in C.TYPES_PERSONNAGES:
@@ -433,7 +433,8 @@ def formulaire(p):
     form = {"prenom": prenom, "age": str(age), "genre": av["enfant"]["genre"], "avatar": av, "heros_livre": "enfant",
             "theme": s.get("theme") or s["nom"], "univers": univ["nom"] if univ else s["nom"], "passions": h.get("passions") or "",
             "precision": "", "numero": "01", "formule": "ebook", "ebook": True,
-            "parcours": {"projet": p["id"], "age_lecteur": ages["cle"], "age_label": ages["age_label"], "mots": ages["mots"],
+            "parcours": {"projet": p["id"], "age_fete": d["sujet"] == "anniversaire" and h.get("age_fete") is True,   # âge à fêter, saisi tel quel
+                         "age_lecteur": ages["cle"], "age_label": ages["age_label"], "mots": ages["mots"],
                          "consigne_age": ages["pour_histoire"], "theme_cle": t["cle"], "sujet": s["nom"],
                          "decor_en": s.get("decor_en") or (univ or {}).get("image"),
                          "message": msg["nom"], "consigne_message": None if msg.get("inspire") else C.CONSIGNE_MESSAGE.format(nom=msg["nom"]),
