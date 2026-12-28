@@ -218,6 +218,14 @@ ok(c.post(f"/api/mon-livre/{pid2}/commander-relie", json={}, headers=H2).status_
 pa = c.get("/livre-personnalise-par-age").get_data(as_text=True)
 ok([a["cle"] for a in cat["ages"]] == ["0-2", "3-5", "6-9", "10+"] and all(a["nom"] + " :" in pa and f"{a['mots'][0]} à {a['mots'][1]} mots" in pa for a in cat["ages"]), "âges : la page « par âge » dit la même chose que le configurateur")
 
+for a_ in cat["ages"]:                                 # chaque tranche va jusqu'au formulaire de fabrication (aucun appel payant)
+    f_, e_ = PC.formulaire({"id": pid, "donnees": dict(d, age_lecteur=a_["cle"])})
+    ok(not e_ and f_["parcours"]["age_lecteur"] == a_["cle"] and P.word_range(5, {"histoire": {"parcours": f_["parcours"]}}) == tuple(a_["mots"]), f"âge {a_['nom']} : longueur des textes transmise à la fabrication")
+cr = c.get("/creer").get_data(as_text=True)
+ok(all(f"'{a['cle']}': '" in cr for a in cat["ages"]) and "${a.mots[0]} à ${a.mots[1]} mots par page" in cr and "a.emoji" not in cr and 'href="/livre-personnalise-par-age" target="_blank"' in cr, "/creer : effet de chaque âge, sans emoji, lien vers la page « par âge »")
+ok(c.get("/").get_data(as_text=True).split("<footer")[0].count('href="/livre-personnalise-par-age"') == 2 and 'href="/livre-personnalise-par-age">voir' in c.get("/livre-personnalise-enfant").get_data(as_text=True), "accueil et page livre : lien vers la page « par âge »")
+ok("Idéal de 3 à 8 ans".lower()[1:] in c.get("/").get_data(as_text=True) and "idéaux de 3 à 8 ans" in pa and "idéaux de 3 à 8 ans" in cr, "âges : cible principale 3 à 8 ans annoncée partout")
+
 # prix livré et feuilletage (accueil et pages) : toujours calculés avec la grille du paiement
 import seo
 px = seo.prix_livre(); acc = c.get("/").get_data(as_text=True)

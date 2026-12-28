@@ -10,7 +10,7 @@ from html import escape
 from flask import Blueprint, Response, request
 
 bp = Blueprint("seo", __name__)
-MAJ = "2026-12-26"        # date de dernière modification du contenu (sitemap)
+MAJ = "2026-12-28"        # date de dernière modification du contenu (sitemap)
 
 
 def base():
@@ -32,7 +32,7 @@ PAGES = {
         sections=[
             ("Un vrai livre, pas un simple prénom collé", [
                 "Dans beaucoup de livres « personnalisés », seul le prénom change. Ici, l'histoire est écrite pour votre enfant : son âge, ses compagnons, le thème que vous choisissez et l'univers de l'aventure.",
-                "<ul><li>18 pages d'histoire illustrées, dans un livre de 24 pages</li><li>Couverture rigide, format carré de 21,6 cm</li><li>Des phrases adaptées à l'âge du lecteur, à lire à voix haute. Idéal de 3 à 8 ans</li><li>Son doudou et jusqu'à trois animaux, ses frères et sœurs s'il le souhaite</li></ul>"]),
+                "<ul><li>18 pages d'histoire illustrées, dans un livre de 24 pages</li><li>Couverture rigide, format carré de 21,6 cm</li><li>Des phrases adaptées à l'âge du lecteur, à lire à voix haute. Idéal de 3 à 8 ans (<a href=\"/livre-personnalise-par-age\">voir selon l'âge</a>)</li><li>Son doudou et jusqu'à trois animaux, ses frères et sœurs s'il le souhaite</li></ul>"]),
             ("Avec un avatar, ou une photo si vous préférez", [
                 "Vous composez son avatar en quelques minutes : coiffure, couleur des cheveux et des yeux, teint, lunettes, tenue. Vous voyez le résultat en direct, et c'est lui qui sert de modèle aux illustrations : aucune photo n'est nécessaire.",
                 "Vous pouvez aussi <a href=\"/livre-personnalise-photo\">utiliser une photo</a> : elle sert seulement de modèle à l'illustrateur, n'est jamais imprimée dans le livre, et elle est effacée automatiquement après la fabrication."]),
@@ -40,7 +40,7 @@ PAGES = {
                 "La peur du noir, l'arrivée d'un petit frère, la rentrée, les émotions, le partage, ou simplement une aventure pour rire : vous choisissez le thème, et l'univers où il part (la forêt enchantée, l'espace, le fond de la mer, les dinosaures, les pirates…)."]),
             ("Comment c'est fait", [IA, "Vous voyez gratuitement l'aperçu de sa couverture avant de payer. Le livre est ensuite imprimé par Lulu, imprimeur professionnel, et livré chez vous en 7 à 15 jours ouvrés."]),
         ],
-        faq=[("Pour quel âge ?", "Le livre est idéal de 3 à 8 ans. Il existe aussi en version tout-petits (0 à 2 ans, textes très courts) et 10 ans et plus : vous choisissez l'âge du lecteur, qui règle la longueur des phrases."),
+        faq=[("Pour quel âge ?", "Le livre est idéal de 3 à 8 ans. Il existe aussi en version tout-petits (0 à 2 ans, textes très courts) et 10 ans et plus : vous choisissez l'âge du lecteur, qui règle la longueur des textes, le vocabulaire et la complexité de l'histoire."),
              ("Faut-il envoyer une photo ?", "Non. Vous composez son avatar sur le site. La photo est une option, pour ceux qui le souhaitent."),
              ("Peut-on commander plusieurs livres ?", "Oui : chaque livre a son propre thème et son propre univers, avec le même héros. Ils sont imprimés et expédiés ensemble, dans un seul colis."),
              ("Existe-t-il une version à lire sur tablette ?", "Oui, le livre existe aussi en e-book (PDF), seul ou en plus du livre imprimé.")],
@@ -216,11 +216,11 @@ PAGES = {
         desc="Un livre personnalisé écrit pour l'âge de votre enfant : phrases courtes pour les petits, plus d'histoire pour les grands. Quatre niveaux de lecture.",
         h1="Un livre personnalisé écrit pour son âge",
         kicker="Par âge",
-        intro="Vous choisissez l'âge du lecteur : la longueur des phrases et la quantité de texte s'adaptent. Les illustrations restent grandes et pleines de détails à chercher, à tout âge.",
+        intro="Nos livres sont idéaux de 3 à 8 ans, et existent aussi pour les tout-petits et les 10 ans et plus. Vous choisissez l'âge du lecteur : la longueur des textes, le vocabulaire et la complexité de l'histoire s'adaptent. Les illustrations restent grandes et pleines de détails à chercher, à tout âge.",
         image=("/static/vitrine/photo_03.webp", "Un parent et son enfant lisent ensemble un livre illustré"),
         cta=("Créer son livre", "/creer"),
         sections=[
-            ("0 à 2 ans : deux phrases très courtes", [
+            ("0 à 2 ans : des textes très courts", [
                 "Environ 8 à 16 mots par page, en plus grands caractères : une seule action, des mots du quotidien, des sons à répéter. À lire par un adulte."]),
             ("3 à 5 ans : une aventure simple et rassurante", [
                 "Environ 20 à 32 mots par page : un seul problème à résoudre, des dialogues courts, des émotions nommées simplement. C'est aussi l'âge des thèmes qui accompagnent : la peur du noir, l'arrivée d'un bébé, l'école."]),
