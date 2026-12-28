@@ -686,6 +686,8 @@ def rallonger(b, snap):
     data = [{"id": s.get("id"), "left": s.get("leftText"), "right": s.get("rightText"), "scene": s.get("scene"),
              "personnages": [next((p["nom"] for p in snap["personnages"] if p["id"] == x), x) for x in s.get("presentCharacterIds") or []]} for s in sp]
     system = RALLONGE_SYSTEM.format(age=snap["age"], lo=lo, hi=hi)
+    if parcours(snap).get("age_lecteur") == "0-2":
+        system = system.replace("3 ou 4 phrases courtes (6 à 12 mots)", "2 phrases très courtes")
     user = json.dumps({"enfant": snap["prenom"], "pages": data}, ensure_ascii=False)
     if len((system + user).encode()) > RALLONGE_MAX:
         return dict(b, _rallonge="trop long pour la borne de coût : textes gardés")

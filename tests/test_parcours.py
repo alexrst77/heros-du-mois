@@ -315,6 +315,26 @@ s02 = consigne_story("0-2")
 ok("soit 2 phrases très courtes" in s02 and "8 à 16 mots" in s02 and "3 ou 4 phrases courtes" not in s02, "0 à 2 ans : 2 phrases très courtes, sans consigne contraire")
 ok(all("soit 3 ou 4 phrases courtes" in consigne_story(x) for x in ("3-5", "6-9", "10+", None)), "autres tranches et créateur d'origine : consigne inchangée")
 
+# rallongement des pages trop courtes : 2 phrases très courtes pour les 0 à 2 ans, rien d'autre ne change
+def rallonge(tranche, gauche, reponse="mot " * 10, deja=None):
+    vus_, vrai = [], P.G._chat_json
+    def faux(system, user, **k): vus_.append(system); return {"pages": [{"id": 1, "left": reponse, "right": ""}]}
+    pc_ = {"age_lecteur": tranche, "mots": C_.par_cle(C_.ages(), tranche)["mots"]} if tranche else {}
+    snap_ = {"prenom": "Testo", "age": "1", "personnages": [], "histoire": {"parcours": pc_}}
+    b_ = {"spreads": [{"id": 1, "leftText": gauche, "rightText": "mot " * 40, "scene": "a garden"}], **({"_rallonge": deja} if deja else {})}
+    P.G._chat_json = faux
+    try: return P.pages_courtes(b_, snap_), P.rallonger(b_, snap_), vus_[0], P.word_range("1", snap_)
+    finally: P.G._chat_json = vrai
+_, b_, s_, _ = rallonge("0-2", "Miaou fait chat")
+ok("8 à 16 mots : 2 phrases très courtes, au présent" in s_ and "3 ou 4" not in s_ and "6 à 12" not in s_, "rallongement 0 à 2 ans : 2 phrases très courtes, 8 à 16 mots, sans consigne contraire")
+ok(b_["spreads"][0]["texte_livre"] == {"left": ("mot " * 10).strip()} and b_["spreads"][0]["leftText"] == "Miaou fait chat", "rallongement 0 à 2 ans : page courte remplacée, texte d'origine gardé")
+for tr_ in ("3-5", "6-9", "10+", None):
+    _, _, s_, (lo_, hi_) = rallonge(tr_, "mot")
+    ok(s_ == P.RALLONGE_SYSTEM.format(age="1", lo=lo_, hi=hi_) and "3 ou 4 phrases courtes (6 à 12 mots)" in s_, f"rallongement, lecteur {tr_ or 'non précisé (créateur d origine)'} : consigne inchangée")
+ok([bool(rallonge("0-2", "mot " * n)[0]) for n in (4, 5, 8, 16)] == [True, False, False, False], "rallongement 0 à 2 ans : déclenché sous 5 mots seulement")
+ok(not rallonge("0-2", "mot", deja="1 pages rallongées")[0], "rallongement : jamais une deuxième fois")
+ok("texte_livre" not in rallonge("0-2", "mot", "mot " * 30)[1]["spreads"][0], "rallongement 0 à 2 ans : réponse trop longue refusée, ancien texte gardé")
+
 # correction C : réécriture depuis l'admin, longueur et consigne selon le lecteur (pas le héros)
 def consigne_reecriture(tranche, age_heros, saisi=None):
     dos, vus_, garde = Path(tempfile.mkdtemp()), [], (P._chat_ecriture, P._images_livre, P.modele_reecriture)
