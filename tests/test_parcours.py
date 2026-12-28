@@ -263,4 +263,14 @@ for s_ in seo.PAGES:
         ok(("Aucune photo demandée : un avatar" in h) == vieux and ("Photo facultative : un avatar" in h) != vieux, f"/{s_} : mention photo conforme au créateur ouvert")
 ok('id="pasApas"' in c.get("/creer?formule=livre").get_data(as_text=True), "/creer?formule=livre : lien vers le parcours pas à pas")
 
+# lot 4 : liens secondaires vers le pas à pas et les packs, boutons principaux inchangés
+PAP = '<a{}href="/creer">Personnaliser pas à pas (âge du lecteur, photo facultative)</a>'
+c1 = acc.split('id="formules"')[1].split("<h3>3 livres</h3>")[0]
+ok('href="/creer?formule=livre">Créer ce livre</a>' in c1 and PAP.format(' class="pas-a-pas" ') in c1 and acc.count("Personnaliser pas à pas (") == 1, "accueil, carte 1 livre : bouton inchangé, lien pas à pas dessous")
+for s_ in seo.PAGES:
+    h = c.get("/" + s_).get_data(as_text=True); n = int(s_ == "livre-personnalise-enfant")
+    ok(h.count(PAP.format(" ")) == n and h.count('<a href="/#formules">Plusieurs livres ? Voir les packs</a>') == n, f"/{s_} : liens secondaires " + ("présents" if n else "absents"))
+ok('class="btn" href="/creer?formule=livre">Créer son avatar gratuitement</a>' in c.get("/livre-personnalise-enfant").get_data(as_text=True), "page livre : bouton principal inchangé")
+ok("if (cible) cible.scrollIntoView()" in acc and "!bouge && !retour" in acc, "accueil : un lien vers une rubrique retombe juste après l'arrivée des cartes")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)

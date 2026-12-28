@@ -279,6 +279,14 @@ def _bouton_feuilleter(slug):
     return f'<a class="btn ghost" href="/{"?exemple=" + livre if livre else ""}#feuilleter">{escape(texte)}</a>'
 
 
+def _liens_second(slug):
+    """Page livre : le parcours pas à pas et les packs, en liens discrets. Le bouton principal ne change pas."""
+    if slug != "livre-personnalise-enfant":
+        return ""
+    return ('<p class="liens-2"><a href="/creer">Personnaliser pas à pas (âge du lecteur, photo facultative)</a>'
+            '<a href="/#formules">Plusieurs livres ? Voir les packs</a></p>')
+
+
 def _sous_cta(slug):
     """Sous le bouton principal : prix livré (pages du livre), et ce qu'on voit gratuitement avant de payer."""
     gratuit = "Gratuit pour commencer, sans inscription. Vous voyez sa couverture avant de payer."
@@ -516,6 +524,7 @@ h1{font:400 clamp(32px,4.6vw,52px)/1.08 var(--titre);margin:0 0 16px;letter-spac
 .tete img{width:100%;height:auto;border-radius:24px;border:2px solid var(--encre);box-shadow:8px 8px 0 var(--luciole);aspect-ratio:1;object-fit:cover}
 .ia-l{font:800 14px/1.4 var(--texte);color:var(--encre-2);margin:14px 0 0}
 .acts{display:flex;flex-wrap:wrap;gap:14px}
+.liens-2{margin:12px 0 0;font:700 15px/1.4 var(--texte)}.liens-2 a{display:block;width:fit-content;padding:6px 0;color:var(--encre);text-underline-offset:3px}.liens-2 a:focus-visible{outline-color:var(--encre)}
 .prix-p{margin:18px 0 0;font:700 16px/1.45 var(--texte);color:var(--encre)}.prix-p b{font-size:21px}.prix-p span{display:block;font-weight:600;font-size:15px;color:var(--encre-2)}
 .corps{display:grid;grid-template-columns:1fr;gap:6px;max-width:780px;padding-bottom:30px}
 .corps h2{font:400 clamp(26px,3vw,34px)/1.15 var(--titre);margin:30px 0 8px}
@@ -691,7 +700,7 @@ def rendre(slug):
 <nav class="ariane" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › {escape(COURT[slug])}</nav>
 <section class="tete">
   <div><span class="kick">{escape(p['kicker'])}</span><h1>{escape(p['h1'])}</h1><p class="intro">{escape(p['intro'])}</p>
-    <div class="acts"><a class="btn" href="{p['cta'][1]}">{escape(p['cta'][0])}</a>{_bouton_feuilleter(slug)}</div>
+    <div class="acts"><a class="btn" href="{p['cta'][1]}">{escape(p['cta'][0])}</a>{_bouton_feuilleter(slug)}</div>{_liens_second(slug)}
     {_sous_cta(slug)}</div>
   <img src="{p['image'][0]}" alt="{escape(p['image'][1])}" width="{_dims(p['image'][0])[0]}" height="{_dims(p['image'][0])[1]}" fetchpriority="high">
 </section>

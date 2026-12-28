@@ -673,6 +673,8 @@ __LDJSON__
   .formule .etiq { background:var(--soleil); border:0; font-weight:800; }
   .formule.phare .etiq { background:var(--framboise); color:#fff; }
   .formule ul { margin:16px 0 22px; }
+  .formule .pas-a-pas { display:block; margin-top:8px; padding:6px 0; text-align:center; font:700 14.5px/1.4 var(--texte); color:var(--encre); text-underline-offset:3px; }
+  .formule .pas-a-pas:focus-visible { outline-color:var(--encre); }
   .petit-note { margin-top:18px; } .petit-note a { color:var(--encre); font-weight:800; }
 
   /* le même héros, partout */
@@ -883,6 +885,7 @@ __LDJSON__
         <p class="sous">Pour découvrir ou offrir.</p>
         <ul><li>Relié, couverture rigide</li><li>L'univers ou la fête de votre choix</li></ul>
         <a class="btn clair" href="/creer?formule=livre">Créer ce livre</a>
+        <a class="pas-a-pas" href="/creer">Personnaliser pas à pas (âge du lecteur, photo facultative)</a>
       </div>
       <div class="formule">
         <h3>3 livres</h3>
@@ -1262,6 +1265,9 @@ __BARRE__
   });
 
   /* univers et fêtes (même liste que l'éditeur) */
+  /* lien vers une rubrique (/#formules) : les cartes d'univers arrivent après le saut et décalent la page, on y revient si le visiteur n'a pas bougé */
+  let bouge = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(t => addEventListener(t, () => { bouge = true; }, { once: true, passive: true }));
+  const nav = performance.getEntriesByType('navigation')[0], retour = nav && nav.type !== 'navigate';
   fetch('/api/univers').then(r => r.json()).then(l => {
     const MOIS = { anniversaire: 'Le jour J', galette: 'Janvier', nouvelan_chinois: 'Janvier – février', carnaval: 'Février', ramadan: 'Selon l\'année',
                    aid: 'Selon l\'année', paques: 'Mars – avril', halloween: 'Octobre', diwali: 'Octobre – novembre', hanoukka: 'Décembre', noel: 'Décembre' };
@@ -1283,6 +1289,7 @@ __BARRE__
     document.querySelectorAll('[data-n="univers"]').forEach(x => { x.textContent = un.length; });
     $('cartesUnivers').innerHTML = un.map((u, i) => carte(u, i, false, i >= NU)).join('');
     $('cartesFetes').innerHTML = fe.map((u, i) => carte(u, i + 3, true, i >= NF)).join('');
+    { const cible = !bouge && !retour && location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (cible) cible.scrollIntoView(); }
     const pli = (btn, ul, n, plus, moins) => {
       btn.onclick = () => {
         const ouvert = btn.getAttribute('aria-expanded') !== 'true';
