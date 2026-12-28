@@ -285,8 +285,10 @@ def _sous_cta(slug):
     if PRODUIT_DE.get(slug) != "livre":
         return f'<p class="ia-l">{gratuit}</p>'
     x = prix_livre()
+    photo = "Aucune photo demandée : un avatar suffit. " if "?" in PAGES[slug]["cta"][1] else "Photo facultative : un avatar suffit. "   # « ? » : créateur d'origine, sans photo
+    gratuit = photo + gratuit
     if slug in FEUILLETER:
-        gratuit = "Les livres à feuilleter sont des exemples. L'aperçu de sa couverture à lui est gratuit, sans inscription, avant de payer."
+        gratuit = photo + "Les livres à feuilleter sont des exemples. L'aperçu de sa couverture à lui est gratuit, sans inscription, avant de payer."
     return (f'<p class="prix-p"><b>{x["livre_total"]} livré</b> en France métropolitaine, hors options<span>Livre relié {x["livre"]} + livraison {x["port"]}. '
             f'Version PDF seule : {x["pdf"]}, envoyée par e-mail.</span></p><p class="ia-l">{gratuit}</p>')
 

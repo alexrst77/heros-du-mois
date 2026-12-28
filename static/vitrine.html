@@ -147,6 +147,7 @@ __LDJSON__
   .miniatures button { width:58px; height:58px; padding:0; border-radius:8px; overflow:hidden; border:2px solid transparent; cursor:pointer; opacity:.55; background:none; }
   .miniatures button.on { border-color:var(--luciole); opacity:1; }
   .miniatures img { width:100%; height:100%; object-fit:cover; display:block; }
+  .apres-ex { margin:30px 0 0; text-align:center; } .apres-ex span { display:block; margin-top:14px; color:#CFD8FF; font-size:15px; }
   .nuit .note { text-align:center; color:#AEB4E0; font-size:14px; margin-top:20px; }
 
   .galerie { padding-bottom:60px; overflow:hidden; }
@@ -773,7 +774,7 @@ __LDJSON__
         <button class="genre" type="submit" name="genre" value="garcon"><img src="/static/avatars/enfant-court-lisse.webp" alt="" width="56" height="56"><span>Un garçon</span></button>
       </div>
       <a class="btn ghost petit essai-f" href="#feuilleter">Feuilleter un exemple</a>
-      <p class="essai-n">Commencer est gratuit et sans inscription. Vous ne payez qu'à la fin, après avoir vu l'aperçu de sa couverture à lui.</p>
+      <p class="essai-n">Photo facultative : un avatar suffit. Commencer est gratuit et sans inscription. Vous ne payez qu'à la fin, après avoir vu l'aperçu de sa couverture à lui.</p>
     </form>
   </div>
   <svg class="collines" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path class="c1" d="M0 70 C 200 20 380 30 560 60 S 900 110 1120 60 S 1360 20 1440 40 V120 H0z"/><path class="c2" d="M0 96 C 240 60 420 70 640 92 S 1020 120 1240 88 S 1400 76 1440 84 V120 H0z"/></svg>
@@ -837,6 +838,7 @@ __LDJSON__
       <button type="button" id="next" aria-label="Page suivante"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="miniatures" id="minis"></div>
+    <p class="apres-ex"><a class="btn" id="ctaEx" href="/creer">Créer son livre</a><span>Le thème est déjà choisi, vous pouvez le changer. Photo facultative : un avatar suffit.</span></p>
     </div>
     <ul class="faits">
       <li><b>18 pages d'histoire</b>illustrées, dans un livre de 24 pages</li>
@@ -1007,7 +1009,7 @@ __LDJSON__
     <div class="fin">
       <div>
         <h2>Ce soir, c'est lui le héros</h2>
-        <p>Composez son histoire pas à pas. Vous voyez sa couverture avant de payer.</p>
+        <p>Composez son histoire pas à pas, sans photo si vous préférez. Vous voyez sa couverture avant de payer.</p>
         <a class="btn" href="/creer">Créer son livre</a>
       </div>
       <img src="/static/vitrine/photo_08.webp" alt="Le livre de Noé ouvert le soir sous la couette" loading="lazy" width="800" height="1000">
@@ -1149,7 +1151,10 @@ __BARRE__
   const zs = () => feuilles.forEach((f, j) => { f.style.zIndex = j < kk ? j + 1 : F - j + 1; });
   /* grand écran : livre ouvert sur deux pages ; téléphone (mono) : le même livre, une page à la fois, qu'on tourne */
   let mono = false, cur = null;      // téléphone aussi : le livre ouvert sur ses deux pages (les images se répondent)
+  /* après l'exemple : créer un livre sur le même thème (sujet préchoisi dans /creer par ?univers=, modifiable) */
+  const SUITE = { leo: ['peur_noir', 'Créer son livre sur la peur du noir'], noe: ['espace', 'Créer son livre dans l\'espace'], mila: ['ocean', 'Créer son livre dans l\'océan'] };
   function charger(id) {
+    { const a = $('ctaEx'), u = new URL(a.getAttribute('href'), location.origin); u.searchParams.set('univers', SUITE[id][0]); a.setAttribute('href', u.pathname + u.search); a.textContent = SUITE[id][1]; }
     L = LIVRES[id]; N = L.n; cur = id;
     const verso = (cls, html) => `<div class="face ${mono ? 'recto' : 'verso'} ${cls}">${html}</div>`;
     const pg = L.pdf ? 'mi' + (L.sombre ? ' sombre' : '') : '';

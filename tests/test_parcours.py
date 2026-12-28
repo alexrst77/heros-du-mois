@@ -235,4 +235,32 @@ for s_ in seo.PAGES:
     h = c.get("/" + s_).get_data(as_text=True)
     ok((px["livre_total"] + " livré" in h) == (seo.PRODUIT_DE.get(s_) == "livre") and ("class=\"btn ghost\" href=\"/" in h) == (s_ in seo.FEUILLETER), f"/{s_} : prix livré et feuilletage là où il faut")
 
+# lot 3 : parcours sans photo jusqu'à l'aperçu (fabrication de l'image remplacée : aucun appel IA), entrées et icônes
+import apercu, re
+r = c.post("/api/projets", json={"donnees": {"heros": {"genre": "garcon"}}, "etape": "age"}).get_json()
+pid3, H3 = r["id"], {"X-Projet-Jeton": r["jeton"]}
+d_av = {"age_lecteur": "0-2", "theme": "emotions", "sujet": "peur_noir", "message": "courage", "style": "gouache", "police": "conte", "cherche": "non", "langue": "fr",
+        "heros": {"prenom": "Testo", "age": "6", "genre": "garcon", "voie": "avatar", "avatar": {"genre": "garcon", "peau": "p2", "coiffure": "court", "couleur_cheveux": "chatain", "yeux": "marron",
+                  "lunettes": "aucune", "taches": "non", "tenue": "tshirt", "couleur_tenue": "jaune"}}, "personnages": [], "evenements": {"types": [], "texte": ""}, "dedicace": {"de": "", "texte": ""}}
+c.put(f"/api/projets/{pid3}", json={"donnees": d_av, "etape": "recap"}, headers=H3)
+v = c.post(f"/api/projets/{pid3}/verifier", json={}, headers=H3).get_json()
+f3, _ = PC.formulaire(PC.get(pid3))
+ok(v["ok"] and f3["parcours"]["photo_heros"] is None and f3["age"] == "6" and f3["parcours"]["mots"] == [8, 16], "sans photo : avatar accepté, âge du héros (6 ans) distinct de l'âge du lecteur (0 à 2 ans)")
+vus, vrai_run, vrai_env = [], apercu._run, apercu.lancer_form
+apercu._run = lambda pid_, *a: (vus.append(pid_), Image.new("RGB", (64, 64)).save(apercu.fichier(pid_).with_name("apercu.jpg")), apercu._maj(pid_, statut="pret"))
+apercu.lancer_form = lambda A_, form_, vis_: apercu._lancer(A_, form_, {}, vis_)
+a3 = c.post(f"/api/projets/{pid3}/apercu", json={}, headers=H3).get_json(); time.sleep(.5)
+apercu._run, apercu.lancer_form = vrai_run, vrai_env
+ok(vus == [a3.get("id")] and c.get("/api/apercu/" + a3["id"]).get_json()["statut"] == "pret" and c.get(f"/api/apercu/{a3['id']}/image.jpg").status_code == 200, "sans photo : l'aperçu de couverture se lance et s'affiche (image simulée)")
+sujets = {s["cle"] for t in cat["themes"] for s in t["sujets"]}
+suite = dict(re.findall(r"(leo|noe|mila): \['(\w+)', 'Créer", acc))
+ok(suite == {"leo": "peur_noir", "noe": "espace", "mila": "ocean"} and set(suite.values()) <= sujets, "exemples : chaque livre mène à un sujet qui existe")
+ok(not re.search("[\U0001F000-\U0001FAFF\u2728\u270F]", cr) and ".emoji" not in cr and all(f"    {k['cle']}: '<" in cr or f"ICO.{k['cle']} =" in cr for k in cat["themes"] + cat["messages"]), "/creer : aucun emoji, une icône par thème et par valeur")
+ok(acc.count("Photo facultative : un avatar suffit") == 2 and "q.get('genre')" in cr and "la photo est facultative" in cr, "photo facultative annoncée près des boutons, choix fille/garçon repris")
+for s_ in seo.PAGES:
+    h = c.get("/" + s_).get_data(as_text=True); vieux = "?" in seo.PAGES[s_]["cta"][1]
+    if seo.PRODUIT_DE.get(s_) == "livre":
+        ok(("Aucune photo demandée : un avatar" in h) == vieux and ("Photo facultative : un avatar" in h) != vieux, f"/{s_} : mention photo conforme au créateur ouvert")
+ok('id="pasApas"' in c.get("/creer?formule=livre").get_data(as_text=True), "/creer?formule=livre : lien vers le parcours pas à pas")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)

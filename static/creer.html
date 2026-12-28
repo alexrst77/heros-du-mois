@@ -67,7 +67,8 @@ h1:focus, h1:focus-visible { outline: none; }
 .carte[aria-pressed="true"] { border-color: var(--action); box-shadow: 0 0 0 3px rgba(240, 112, 60, .18), 0 8px 18px -10px rgba(80, 50, 30, .45); }
 .carte[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 8px; right: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--action); color: #fff;
          font: 800 14px/24px var(--texte); }
-.carte .emo { font-size: 40px; line-height: 1; }
+.ico { width: 1em; height: 1em; display: inline-block; vertical-align: -.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.carte .emo { font-size: 44px; line-height: 0; }
 .carte .nom { font: 700 16px/1.25 var(--texte); }
 .carte .effet { font: 400 14px/1.35 var(--texte); }
 .carte .vig { width: 100%; aspect-ratio: 1; border-radius: 16px; object-fit: cover; background: #fff; }
@@ -97,7 +98,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--action); outline
 .voie { appearance: none; text-align: left; border: 2px solid var(--trait); background: var(--carte); border-radius: var(--rayon); padding: 14px; cursor: pointer; }
 .voie[aria-pressed="true"] { border-color: var(--action); background: #FFF4EC; }
 .voie b { display: block; font: 800 17px var(--titre); margin: 6px 0 2px; } .voie span { font-size: 14px; color: var(--doux); }
-.voie .emo { font-size: 30px; }
+.voie .emo { font-size: 32px; line-height: 0; }
 
 /* éditeur d'avatar */
 .avatar { display: grid; grid-template-columns: 140px 1fr; gap: 14px; align-items: start; }
@@ -245,14 +246,45 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   const sujet = () => theme() && par(theme().sujets, P.d.sujet);
   const prenom = () => (P.d.heros.prenom || '').trim();
   const lui = () => prenom() || 'votre enfant';
+  const lecteur = () => par(CAT.ages, P.d.age_lecteur);
+
+  /* icônes du parcours : dessins au trait, décoratifs (le libellé à côté porte l'information) */
+  const ICO = {
+    contes: '<path d="M4 21V9l2 1.5L8 9l2 1.5L12 9l2 1.5L16 9l2 1.5L20 9v12zM10 21v-4a2 2 0 0 1 4 0v4M12 9V3l4 1.5L12 6"/>',
+    aventure: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    mondes: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.6 4 5.6 4 9s-1 6.4-4 9c-3-2.6-4-5.6-4-9s1-6.4 4-9z"/>',
+    fetes: '<path d="M4 21v-8h16v8zM4 17c2 0 2-1.5 4-1.5S10 17 12 17s2-1.5 4-1.5S18 17 20 17M8 13V9M12 13V9M16 13V9M8 6v.01M12 6v.01M16 6v.01"/>',
+    famille: '<path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10M12 17.5l-2.3-2.2a1.5 1.5 0 0 1 2.3-1.9 1.5 1.5 0 0 1 2.3 1.9z"/>',
+    educatif: '<path d="M4 20l1-4.5L16 4.5 19.5 8 8.5 19zM13.5 7l3.5 3.5"/>',
+    emotions: '<path d="M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.2-8.5 11.2-8.5 11.2z"/>',
+    activites: '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 8V3M15.8 10.8l4.8-1.5M14.3 15.2l2.9 4.1M9.7 15.2l-2.9 4.1M8.2 10.8L3.4 9.3"/>',
+    amitie: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20c.3-4 2.5-6 5.5-6 1.6 0 3 .6 4 1.7 1-1.1 2.4-1.7 4-1.7 3 0 5.2 2 5.5 6"/>',
+    courage: '<path d="M12 3l7.5 2.5V11c0 5-3.2 8.2-7.5 10-4.3-1.8-7.5-5-7.5-10V5.5zM8.5 11.5l2.5 2.5 4.5-4.5"/>',
+    nature: '<path d="M12 21v-9M12 12c0-4 2.5-6.5 8-6.5 0 5-2.5 7.5-8 7.5M12 15c0-3-2-5-7.5-5 0 4 2.5 6 7.5 6"/>',
+    perseverance: '<path d="M2.5 20L9 8l4 7 2.5-4 6 9zM9 8V3l4 1.5L9 6"/>',
+    partage: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12h9"/>',
+    honnetete: '<path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1L6.4 20l1.2-6.2L3 9.5l6.3-.8z"/>',
+    respect: '<path d="M4 5h16v11h-8l-4.5 4v-4H4zM8 9h8M8 12h5"/>',
+    inspire: '<path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5v5M16 18h5"/>',
+    livre: '<path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2zM12 6.5v13"/>',
+    loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+    personne: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.5 3.5-7 8-7s7.4 2.5 8 7"/>',
+    animal: '<circle cx="6" cy="11" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="11" r="1.8"/><path d="M12 11.5c-2.5 0-5 3-5 5.3 0 1.7 1.3 2.7 2.8 2.7 1 0 1.4-.4 2.2-.4s1.2.4 2.2.4c1.5 0 2.8-1 2.8-2.7 0-2.3-2.5-5.3-5-5.3z"/>',
+    objet: '<circle cx="7" cy="6" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="12" cy="12" r="8"/><path d="M9 10.5v.01M15 10.5v.01M9.5 15c1.5 1.3 3.5 1.3 5 0"/>',
+    avatar: '<circle cx="12" cy="13" r="8"/><path d="M4.3 11c4 .5 7-1 8.7-4 1.2 2.5 3.5 4 6.7 4M9.3 14v.01M14.7 14v.01M9.8 17c1.3 1 3.1 1 4.4 0"/>',
+    photo: '<path d="M3 7.5h4L9 5h6l2 2.5h4V19H3z"/><circle cx="12" cy="13" r="3.5"/>',
+    crayon: '<path d="M4 20l1-4.5L16 4.5 19.5 8 8.5 19zM13.5 7l3.5 3.5"/>',
+  };
+  ICO.amour = ICO.emotions;
+  const ico = (k, repli) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICO[k] || ICO[repli || 'livre']}</svg>`;
 
   /* ---------------- les étapes ---------------- */
   const ETAPES = [
-    { k: 'age', titre: 'Pour quel âge est ce livre ?', sous: 'L\'âge du lecteur règle la longueur des textes, le vocabulaire et la complexité de l\'histoire.', auto: true },
+    { k: 'age', titre: 'Pour quel âge est ce livre ?', sous: 'L\'âge de l\'enfant à qui on lira le livre. Il règle la longueur des textes, le vocabulaire et la complexité de l\'histoire.', auto: true },
     { k: 'theme', titre: 'Quel genre d\'histoire ?', sous: 'Choisissez un thème : les sujets suivent.', auto: true },
     { k: 'sujet', titre: () => 'Quel sujet ' + (theme() ? '· ' + theme().nom : '') + ' ?', sous: 'Le cœur de l\'aventure et son décor.', auto: true },
     { k: 'message', titre: 'Quelle valeur au fil de l\'histoire ?', sous: 'Elle guide le récit en douceur, sans faire la morale.', auto: true },
-    { k: 'heros', titre: () => 'Le héros de l\'histoire', sous: 'Son prénom, son âge, et son apparence : avatar ou photo.' },
+    { k: 'heros', titre: () => 'Le héros de l\'histoire', sous: 'Son prénom, son âge, et son apparence : un avatar suffit, la photo est facultative.' },
     { k: 'personnages', titre: 'D\'autres personnages ?', sous: 'Frère, sœur, parent, ami, animal, doudou…', fac: true },
     { k: 'style', titre: 'Quel style d\'illustration ?', sous: 'Appliqué aux personnages, aux décors, à la couverture et à chaque page.', auto: true },
     { k: 'police', titre: 'Quelle écriture pour le texte ?', sous: 'Toutes nos polices restent faciles à lire.', auto: true },
@@ -301,6 +333,9 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   }
   $('retour').onclick = () => { if (i > 0) aller(i - 1, -1); };
 
+  const dejaChoisi = k => ({ age: lecteur, theme, sujet, message: () => par(CAT.messages, P.d.message), style: () => par(CAT.styles, P.d.style),
+                             police: () => par(CAT.polices, P.d.police), cherche: () => P.d.cherche }[k] || (() => false))();
+  let tSuite = null;
   function choisir(k, v) {
     const avant = P.d[k];
     P.d[k] = v;
@@ -310,7 +345,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     }
     sauver();
     rendre(true);
-    setTimeout(suivant, 260);                                     // choix simple : on passe à la question suivante
+    clearTimeout(tSuite); tSuite = setTimeout(suivant, 260);                                     // choix simple : on passe à la question suivante
   }
 
   /* ---------------- rendu ---------------- */
@@ -325,11 +360,12 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     if (!sansAnim) { el.className = 'ecran' + (sens < 0 ? ' retour' : ''); void el.offsetWidth; }
     el.innerHTML = h;
     (APRES[e.k] || (() => {}))();
-    if (e.auto) actions(depuisRecap ? '<button class="btn second" type="button" data-act="recap">Revenir au récapitulatif</button>' : '');
+    if (e.auto) actions(depuisRecap ? '<button class="btn second" type="button" data-act="recap">Revenir au récapitulatif</button>'
+      : !sansAnim && dejaChoisi(e.k) ? '<button class="btn" type="button" data-act="suivant">Garder ce choix et continuer</button>' : '');
     if (!sansAnim) { const ti = $('titre'); if (ti) ti.focus({ preventScroll: true }); }
   }
   const carte = (on, attrs, inner, cls) => `<button type="button" class="carte ${cls || ''}" aria-pressed="${on ? 'true' : 'false'}" ${attrs}>${inner}</button>`;
-  const vignette = (u) => `<img class="vig" src="${esc(u)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'📖'}))">`;
+  const vignette = (u) => `<img class="vig" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`;
 
   /* effet du choix de l'âge : résumé des consignes de catalogue.py (AGES) */
   const EFFET_AGE = { '0-2': 'Des textes très courts, en plus grands caractères', '3-5': 'Une aventure simple, des dialogues courts',
@@ -337,12 +373,12 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   const VUES = {
     age: () => `<div class="grille">${CAT.ages.map(a => carte(P.d.age_lecteur === a.cle, `data-ch="age_lecteur" data-v="${a.cle}"`, `<span class="nom">${esc(a.nom)}</span><span class="effet">${EFFET_AGE[a.cle] ? EFFET_AGE[a.cle] + '<br>' : ''}Environ ${a.mots[0]} à ${a.mots[1]} mots par page</span>`)).join('')}</div>
       <p class="aide" style="margin-top:14px">Nos livres sont idéaux de 3 à 8 ans ; les versions 0 à 2 ans et 10 ans et plus existent aussi. <a href="/livre-personnalise-par-age" target="_blank" rel="noopener">Comparer selon l'âge<span class="sr"> (nouvel onglet)</span></a></p>
-      <p class="aide">Le lecteur n'est pas forcément le héros : un parent, un frère ou un animal peut aussi être dans le livre.</p>`,
-    theme: () => `<div class="grille">${CAT.themes.map(t => carte(P.d.theme === t.cle, `data-ch="theme" data-v="${t.cle}"`, `<span class="emo" aria-hidden="true">${t.emoji}</span><span class="nom">${esc(t.nom)}</span>`)).join('')}</div>`,
+      <p class="aide">Le héros peut avoir un autre âge que le lecteur : vous indiquez son prénom et son âge un peu plus loin.</p>`,
+    theme: () => `<div class="grille">${CAT.themes.map(t => carte(P.d.theme === t.cle, `data-ch="theme" data-v="${t.cle}"`, `<span class="emo">${ico(t.cle)}</span><span class="nom">${esc(t.nom)}</span>`)).join('')}</div>`,
     sujet: () => !theme() ? '<p class="info">Choisissez d\'abord un thème.</p>' :
       `<div class="grille">${theme().sujets.map(s => carte(P.d.sujet === s.cle, `data-ch="sujet" data-v="${s.cle}"`,
-        (s.univers ? vignette('/vignette/' + s.univers + '.webp') : `<span class="emo" aria-hidden="true">${theme().emoji}</span>`) + `<span class="nom">${esc(s.nom)}</span>`, s.univers ? 'img' : '')).join('')}</div>`,
-    message: () => `<div class="grille">${CAT.messages.map(m => carte(P.d.message === m.cle, `data-ch="message" data-v="${m.cle}"`, `<span class="emo" aria-hidden="true">${m.emoji}</span><span class="nom">${esc(m.nom)}</span>`)).join('')}</div>`,
+        (s.univers ? vignette('/vignette/' + s.univers + '.webp') : `<span class="emo">${ico(theme().cle)}</span>`) + `<span class="nom">${esc(s.nom)}</span>`, s.univers ? 'img' : '')).join('')}</div>`,
+    message: () => `<div class="grille">${CAT.messages.map(m => carte(P.d.message === m.cle, `data-ch="message" data-v="${m.cle}"`, `<span class="emo">${ico(m.cle, 'inspire')}</span><span class="nom">${esc(m.nom)}</span>`)).join('')}</div>`,
     heros: vueHeros,
     personnages: vuePersonnages,
     style: () => `<div class="grille">${CAT.styles.map(s => `<div class="carte img" role="group" aria-label="${esc(s.nom)}" style="cursor:default">
@@ -356,10 +392,10 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
         <button type="button" class="voir" data-voir-police="${p.cle}">Voir un exemple</button></div>`).join('')}</div>`,
     cherche: () => {
       const on = P.d.cherche && P.d.cherche !== 'non';
-      return `<div class="grille">${carte(P.d.cherche === 'non', 'data-ch="cherche" data-v="non"', '<span class="emo" aria-hidden="true">📖</span><span class="nom">Juste lire</span>')}
-        ${carte(on, 'data-cherche-oui="1"', '<span class="emo" aria-hidden="true">🔍</span><span class="nom">Lire et chercher</span>')}</div>
+      return `<div class="grille">${carte(P.d.cherche === 'non', 'data-ch="cherche" data-v="non"', `<span class="emo">${ico('livre')}</span><span class="nom">Juste lire</span>`)}
+        ${carte(on, 'data-cherche-oui="1"', `<span class="emo">${ico('loupe')}</span><span class="nom">Lire et chercher</span>`)}</div>
         ${on || P._chercheOuvert ? `<div class="boite" style="margin-top:14px"><h2>Quel élément cacher ?</h2><div class="pills">
-          ${[{ cle: 'auto', nom: 'Au hasard', emoji: '🎲' }].concat(CAT.cherche).map(c => `<button type="button" class="pill" aria-pressed="${P.d.cherche === c.cle}" data-ch="cherche" data-v="${c.cle}">${c.emoji} ${esc(c.nom)}</button>`).join('')}</div>
+          ${[{ cle: 'auto', nom: 'Au hasard' }].concat(CAT.cherche).map(c => `<button type="button" class="pill" aria-pressed="${P.d.cherche === c.cle}" data-ch="cherche" data-v="${c.cle}">${esc(c.nom)}</button>`).join('')}</div>
           <p class="aide">Il est caché une fois dans chaque illustration. Chaque image est contrôlée ; la solution est dans votre espace « Mon livre ».</p></div>` : ''}`;
     },
     langue: () => `<div class="champ"><label for="langue">Langue du livre</label><select id="langue">${CAT.langues.map(l => `<option value="${l.cle}" ${P.d.langue === l.cle ? 'selected' : ''}>${esc(l.nom)}</option>`).join('')}</select>
@@ -370,7 +406,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
       <p class="aide">Écrivez seulement ce qui est vrai et que vous voulez voir : nous n'inventons aucun détail personnel.</p></div>`,
     dedicace: () => `<div class="champ"><label for="dedde">De la part de <span class="fac">facultatif</span></label><input type="text" id="dedde" maxlength="50" value="${esc(P.d.dedicace.de)}" placeholder="Ex. : Papa et Maman, Tata Inès…"></div>
       <div class="champ"><label for="dedtx">La dédicace <span class="fac">facultatif</span></label><textarea id="dedtx" maxlength="400" placeholder="Pour toi, ${esc(lui())}…">${esc(P.d.dedicace.texte)}</textarea>
-      <button type="button" class="lien" id="aideDed">✨ Aidez-moi à écrire</button><p class="aide">Une proposition à modifier comme vous voulez. Sans dédicace, la première page reste classique.</p></div>`,
+      <button type="button" class="lien" id="aideDed">Aidez-moi à écrire</button><p class="aide">Une proposition à modifier comme vous voulez. Sans dédicace, la première page reste classique.</p></div>`,
     recap: vueRecap,
   };
   const APRES = {
@@ -383,7 +419,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
       $('dedtx').oninput = e => { P.d.dedicace.texte = e.target.value; sauver(); };
       $('aideDed').onclick = async () => {
         if (!P.id) await sauverMaintenant();
-        try { const j = await api('/api/projets/' + P.id + '/dedicace', { method: 'POST', body: JSON.stringify({ i: ded_i }) }); ded_i = j.suivant; $('dedtx').value = j.texte; P.d.dedicace.texte = j.texte; sauver(); $('aideDed').textContent = '✨ Une autre proposition'; }
+        try { const j = await api('/api/projets/' + P.id + '/dedicace', { method: 'POST', body: JSON.stringify({ i: ded_i }) }); ded_i = j.suivant; $('dedtx').value = j.texte; P.d.dedicace.texte = j.texte; sauver(); $('aideDed').textContent = 'Une autre proposition'; }
         catch (e) { toast(e.message); }
       };
       actions('<button class="btn" type="button" data-act="suivant">Continuer</button>');
@@ -395,11 +431,12 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     const h = P.d.heros;
     return `<div class="duo"><div class="champ"><label for="hp">Prénom</label><input type="text" id="hp" maxlength="20" autocomplete="off" value="${esc(h.prenom)}" placeholder="Ex. : Lina"></div>
       <div class="champ"><label for="ha">Âge</label><input type="number" id="ha" min="0" max="17" inputmode="numeric" value="${esc(h.age)}" placeholder="5"></div></div>
+      <p class="aide" style="margin:-6px 0 14px">C'est l'âge du héros dans l'histoire. ${lecteur() ? `La longueur des textes suit l'âge du lecteur, choisi au début : ${esc(lecteur().nom)}.` : 'La longueur des textes suit l\'âge du lecteur, choisi au début.'}</p>
       <div class="champ"><span class="lab">C'est…</span><div class="pills">${[['fille', 'une fille'], ['garcon', 'un garçon']].map(([v, l]) => `<button type="button" class="pill" aria-pressed="${h.genre === v}" data-genre="${v}">${l}</button>`).join('')}</div></div>
       <div class="champ"><span class="lab">Dans le texte, on dit <span class="fac">facultatif</span></span><div class="pills">${[['il', '« il »'], ['elle', '« elle »'], ['prenom', 'son prénom, sans « il » ni « elle »']].map(([v, l]) => `<button type="button" class="pill" aria-pressed="${h.pronoms === v}" data-pron="${v}">${l}</button>`).join('')}</div></div>
       <span class="lab" style="font-weight:700;display:block;margin:6px 0 8px">Son apparence dans le livre</span>
-      <div class="voies"><button type="button" class="voie" aria-pressed="${h.voie === 'avatar'}" data-voie="avatar"><span class="emo" aria-hidden="true">🎨</span><b>Créer son avatar</b><span>Teint, cheveux, yeux, lunettes, tenue…</span></button>
-        <button type="button" class="voie" aria-pressed="${h.voie === 'photo'}" data-voie="photo"><span class="emo" aria-hidden="true">📷</span><b>Utiliser une photo</b><span>Elle sert de modèle à l'illustrateur, jamais collée dans le livre.</span></button></div>
+      <div class="voies"><button type="button" class="voie" aria-pressed="${h.voie === 'avatar'}" data-voie="avatar"><span class="emo">${ico('avatar')}</span><b>Créer son avatar</b><span>Sans photo : teint, cheveux, yeux, lunettes, tenue…</span></button>
+        <button type="button" class="voie" aria-pressed="${h.voie === 'photo'}" data-voie="photo"><span class="emo">${ico('photo')}</span><b>Utiliser une photo</b><span>Facultatif. Elle sert de modèle à l'illustrateur, jamais collée dans le livre.</span></button></div>
       <div id="voieZone"></div>
       <details class="boite" ${h.passions || h.plat || h.details ? 'open' : ''}><summary style="font-weight:700;cursor:pointer">Ce qu'il aime, ses petits détails <span class="fac">facultatif</span></summary>
         <div class="champ" style="margin-top:12px"><label for="hl">Loisirs, centres d'intérêt</label><input type="text" id="hl" maxlength="120" value="${esc(h.passions)}" placeholder="Ex. : dessin, vélo, les volcans"></div>
@@ -543,7 +580,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     if (phid) return `<div class="boite" style="text-align:center"><img class="miniature" src="/api/projets/${P.id}/photos/${phid}?j=${encodeURIComponent(P.jeton)}" alt="Photo envoyée">
       <button type="button" class="lien" data-photo-changer="${role}">Remplacer la photo</button> · <button type="button" class="lien" data-photo-suppr="${role}" data-ph="${phid}">Supprimer</button>
       <p class="aide">Photo privée : visible seulement par vous et notre équipe, effacée ${CAT.limites.photo_jours} jours après que le livre est prêt, ou dès que vous la supprimez.</p></div>`;
-    return `<div class="boite" id="ph-${role}"><label class="depot" for="file-${role}"><span style="font-size:30px" aria-hidden="true">📷</span><br><b>Choisir une photo</b><br><span class="aide">JPEG ou PNG, 12 Mo au plus</span></label>
+    return `<div class="boite" id="ph-${role}"><label class="depot" for="file-${role}"><span style="font-size:32px">${ico('photo')}</span><br><b>Choisir une photo</b><br><span class="aide">JPEG ou PNG, 12 Mo au plus</span></label>
       <input type="file" id="file-${role}" accept="image/*" class="sr">
       <details class="infophoto" open><summary>À quoi sert la photo ?</summary>
         <p>Facultative : l'avatar suffit. La photo sert uniquement de modèle pour dessiner le personnage ; elle n'est jamais imprimée ni collée dans le livre.</p>
@@ -589,30 +626,29 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   }
 
   /* ---------------- personnages secondaires ---------------- */
-  const EMO_T = { personne: '🧑', animal: '🐾', objet: '🧸' };
   let edition = null;              // index du personnage en cours d'édition
   function vuePersonnages() {
     const L = P.d.personnages, max = CAT.limites.personnages_max;
     if (edition !== null) return vuePerso(edition);
-    return (L.length ? L.map((x, n) => `<div class="perso"><span class="emo" aria-hidden="true">${EMO_T[x.type]}</span><div class="t"><b>${esc(x.nom || 'Sans nom')}</b><span>${esc(x.relation || CAT.types[x.type].nom)}</span></div>
+    return (L.length ? L.map((x, n) => `<div class="perso"><span class="emo">${ico(x.type, 'personne')}</span><div class="t"><b>${esc(x.nom || 'Sans nom')}</b><span>${esc(x.relation || CAT.types[x.type].nom)}</span></div>
         <button type="button" class="lien" data-perso-edit="${n}">Modifier</button><button type="button" class="lien" data-perso-suppr="${n}" aria-label="Retirer ${esc(x.nom)}">Retirer</button></div>`).join('')
       : '<p class="info">Personne d\'autre ? Aucun souci : le héros peut vivre son aventure seul, ou avec un ami imaginaire inventé par l\'histoire.</p>') +
       (L.length < max ? `<p class="lab" style="font-weight:700;margin:16px 0 8px">Ajouter un personnage</p><div class="grille trois">${Object.entries(CAT.types).map(([k, t]) =>
-        carte(false, `data-perso-add="${k}"`, `<span class="emo" aria-hidden="true">${EMO_T[k]}</span><span class="nom">${esc(t.nom)}</span>`)).join('')}</div>`
+        carte(false, `data-perso-add="${k}"`, `<span class="emo">${ico(k, 'personne')}</span><span class="nom">${esc(t.nom)}</span>`)).join('')}</div>`
         : `<p class="aide">${max} personnages au plus, en plus du héros : au-delà, les illustrations perdent en qualité.</p>`);
   }
   function vuePerso(n) {
     const x = P.d.personnages[n], t = CAT.types[x.type];
     const fratrie = x.type === 'personne' && ['frère', 'sœur'].includes(x.relation);
     const doudou = x.type === 'objet' && x.relation === 'doudou';
-    let h = `<div class="boite"><h2>${EMO_T[x.type]} ${esc(t.nom)}</h2>
+    let h = `<div class="boite"><h2>${ico(x.type, 'personne')} ${esc(t.nom)}</h2>
       <div class="champ"><label for="pr">Lien avec ${esc(lui())}</label><select id="pr"><option value="">Choisir…</option>${t.relations.map(r => `<option ${x.relation === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
       <div class="duo"><div class="champ"><label for="pn">${x.type === 'personne' ? 'Prénom ou nom' : 'Son nom'}</label><input type="text" id="pn" maxlength="20" value="${esc(x.nom)}" placeholder="${x.type === 'personne' ? 'Ex. : Mamie Jo' : x.type === 'animal' ? 'Ex. : Pistache' : 'Ex. : Doudou Lapin'}"></div>
       ${x.type === 'personne' ? `<div class="champ"><label for="pa">Âge <span class="fac">facultatif</span></label><input type="number" id="pa" min="0" max="110" value="${esc(x.age)}"></div>` : '<div></div>'}</div>`;
     if (x.type === 'animal') { x.avatar = Object.assign(DEF_ANIMAL(), x.avatar || {}); h += editeur('animal', x.avatar, 'perso_' + n); }
     else if (doudou) { x.avatar = Object.assign(DEF_DOUDOU(), x.avatar || {}); h += editeur('doudou', x.avatar, 'perso_' + n); }
     else {
-      const voies = fratrie ? [['avatar', '🎨 Avatar'], ['photo', '📷 Photo'], ['description', '✏️ Description']] : x.type === 'personne' ? [['photo', '📷 Photo'], ['description', '✏️ Description']] : [['description', '✏️ Description']];
+      const voies = fratrie ? [['avatar', 'Avatar'], ['photo', 'Photo'], ['description', 'Description']] : x.type === 'personne' ? [['photo', 'Photo'], ['description', 'Description']] : [['description', 'Description']];
       if (!voies.some(v => v[0] === x.voie)) x.voie = voies[voies.length - 1][0];
       if (voies.length > 1) h += `<div class="pills" style="margin:0 0 12px">${voies.map(([v, l]) => `<button type="button" class="pill" aria-pressed="${x.voie === v}" data-pvoie="${v}">${l}</button>`).join('')}</div>`;
       if (x.voie === 'avatar') { x.avatar = Object.assign(DEF_ENFANT(x.relation === 'sœur' ? 'fille' : 'garcon'), x.avatar || {}, { genre: x.relation === 'sœur' ? 'fille' : 'garcon' });
@@ -646,7 +682,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     const d = P.d, h = d.heros, a = par(CAT.ages, d.age_lecteur), s = sujet(), m = par(CAT.messages, d.message), st = par(CAT.styles, d.style), po = par(CAT.polices, d.police);
     const ch = d.cherche === 'non' ? 'Juste lire' : d.cherche === 'auto' ? 'Lire et chercher (élément au hasard)' : d.cherche ? 'Lire et chercher · ' + ((par(CAT.cherche, d.cherche) || {}).nom || '') : '';
     const L = (k, lab, val, opt) => `<button type="button" class="ligne ${!val && !opt ? 'manque' : ''}" data-edit="${k}" style="text-align:left;cursor:pointer;width:100%">
-      <span class="t"><span class="k">${lab}</span><span class="v">${val ? esc(val) : opt ? '<span style="color:var(--doux);font-weight:400">Aucun</span>' : 'À choisir'}</span></span><span aria-hidden="true">✏️</span></button>`;
+      <span class="t"><span class="k">${lab}</span><span class="v">${val ? esc(val) : opt ? '<span style="color:var(--doux);font-weight:400">Aucun</span>' : 'À choisir'}</span></span>${ico('crayon')}</button>`;
     const pr = CAT.prix;
     return `<div class="recap">
       ${L('age', 'Lecteur', a && a.nom)}${L('theme', 'Thème', theme() && theme().nom)}${L('sujet', 'Sujet', s && s.nom)}${L('message', 'Valeur', m && m.nom)}
@@ -847,7 +883,8 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     P.d = { heros: {}, personnages: [], evenements: { types: [], texte: '' }, dedicace: { de: '', texte: '' }, langue: 'fr' };
   }
   if (cible && (!P.d.sujet || !P.id || ancien)) { P.d.theme = cible.theme; P.d.sujet = cible.sujet; }
-  if (q.get('prenom') && !P.d.heros.prenom) P.d.heros.prenom = q.get('prenom').slice(0, 20);
+  if (q.get('prenom') && !P.d.heros.prenom) P.d.heros.prenom = q.get('prenom').trim().slice(0, 20).replace(/^./, c => c.toUpperCase());
+  if (['fille', 'garcon'].includes(q.get('genre')) && !P.d.heros.genre) P.d.heros.genre = q.get('genre');      // « Une fille / Un garçon » choisi sur l'accueil
   if (P.id && P.etape && idx(P.etape) > 0) { const m = aRevoir(); i = P.etape === 'recap' || P.etape === 'paiement' ? idx('recap') : idx(P.etape); if (m && idx(m) < i) i = idx(m); }
   rendre();
   if (ancien) {
