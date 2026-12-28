@@ -333,4 +333,8 @@ for tr_, ag_, mots_, cle_ in (("0-2", "6", "8 à 16", "bebe"), ("3-5", "9", "20 
 s_, a_ = consigne_reecriture("0-2", "6", "7")
 ok("8 à 16 mots" in s_ and a_ == "7", "réécriture pas à pas : l'âge saisi dans l'admin change le héros, pas la longueur")
 
+# lot 6 : étiquette « Notre conseil » lisible sur le framboise
+etiq, framb = re.search(r"\.formule\.phare \.etiq \{ background:var\(--framboise\); color:(#\w{6})", acc), re.findall(r"--framboise:(#\w{6})", acc)[-1]
+ok(bool(etiq) and (lum(framb) + .05) / (lum(etiq[1]) + .05) >= 5, "accueil, carte 6 livres : étiquette « Notre conseil » contrastée (5:1 au moins)")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)
