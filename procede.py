@@ -771,7 +771,7 @@ def storyboard(snap):
     if any(p["type"] == "proche" for p in snap["personnages"]):
         system = system.replace("Aucun membre de la famille de l'enfant (maman, papa, grands-parents, oncle, tante, cousins…, et aucun frère ou sœur NON configuré) : ni dans le texte ni à\nl'image.",
                                 "Seuls les proches CONFIGURÉS (proche_…, fratrie_…) apparaissent : aucun autre membre de la famille, ni dans le texte ni à\nl'image.")
-    if pc.get("consigne_age") and "0–2" in str(pc.get("consigne_age")) + str(pc.get("age_lecteur")):
+    if pc.get("age_lecteur") == "0-2":
         system = system.replace("soit 3 ou 4 phrases courtes (jamais une ou deux phrases seulement)", "soit 2 phrases très courtes")
     user = json.dumps(brief, ensure_ascii=False)
     if len((system + user).encode()) > TEXTE_MAX:

@@ -300,4 +300,19 @@ ok(age_fabrique(form_age("6", fete=False)) == "7", "anniversaire : commande d'av
 ok(age_fabrique(form_age("6", "peur_noir")) == "6" and form_age("6", "peur_noir")["parcours"]["age_fete"] is False, "autre sujet : âge inchangé")
 ok(age_fabrique({"prenom": "Testo", "age": "6", "univers": "Mon anniversaire"}) == "7", "créateur d'origine : un an de plus, inchangé")
 
+# correction B : 0 à 2 ans, la consigne « 2 phrases très courtes » part vraiment dans la demande d'histoire
+def consigne_story(tranche):
+    vus_, vrai = [], P.G._chat_json
+    def faux(system, user, **k): vus_.append(system); raise RuntimeError("arrêt du test")
+    P.G._chat_json = faux
+    pc_ = {"age_lecteur": tranche, "mots": C_.par_cle(C_.ages(), tranche)["mots"], "consigne_age": C_.par_cle(C_.ages(), tranche)["pour_histoire"]} if tranche else {}
+    try: P.storyboard({"prenom": "Testo", "age": "1", "personnages": [{"id": "heros", "nom": "Testo", "type": "enfant", "role": "héros"}], "histoire": {"univers": "", "parcours": pc_}})
+    except RuntimeError: pass
+    finally: P.G._chat_json = vrai
+    return vus_[0]
+import catalogue as C_
+s02 = consigne_story("0-2")
+ok("soit 2 phrases très courtes" in s02 and "8 à 16 mots" in s02 and "3 ou 4 phrases courtes" not in s02, "0 à 2 ans : 2 phrases très courtes, sans consigne contraire")
+ok(all("soit 3 ou 4 phrases courtes" in consigne_story(x) for x in ("3-5", "6-9", "10+", None)), "autres tranches et créateur d'origine : consigne inchangée")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)
