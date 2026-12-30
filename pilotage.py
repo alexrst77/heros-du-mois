@@ -1,7 +1,7 @@
 """Tableau de bord commercial (admin) + export CSV pour Milo — 22/12/2026.
 
 Toutes les valeurs viennent des tables du site. Ce qui est estimé est marqué « estimé » :
-- visiteurs : parcours anonymes mesurés par le site (mesure interne, sans cookie publicitaire) ;
+- visiteurs : parcours anonymes mesurés par le site (mesure interne, seulement les visiteurs qui l'ont acceptée) ;
 - coût IA : dépenses réelles enregistrées (budget.py), converties en euros au taux EUR_PAR_USD (estimé) ;
 - coût de fabrication : devis Lulu/Printful enregistrés à l'envoi quand ils existent, sinon non compté (signalé) ;
 - marge estimée : encaissé – coût IA – fabrication connue (hors frais Stripe et TVA, non déduits).
@@ -112,9 +112,10 @@ def calculer(jours=30, maintenant=None):
         "cout_ia_usd": round(ia_usd, 2), "cout_ia_eur_estime": round(ia_eur, 2),
         "cout_fabrication_eur_connu": round(fab, 2), "commandes_avec_cout_fabrication": fab_connue,
         "marge_estimee_eur": round(ca / 100 - ia_eur - fab, 2),
-        "conversion_visiteur_commande_pct": round(100 * len(payees) / len(vis), 2) if vis else None,
+        "conversion_visiteur_commande_pct": round(100 * sum(s["paye"] for s in sources.values()) / len(vis), 2) if vis else None,
         "par_produit": par_produit, "sources": sources, "partenaires": aff,
-        "notes": ["Visiteurs : mesure interne anonyme (sans cookie publicitaire), visiteurs refusant toute mesure non comptés.",
+        "notes": ["Visiteurs, créations et sources : mesure interne, seulement les visiteurs qui l'ont acceptée (depuis le 30/12/2026 ; avant, tous étaient comptés). Les commandes et le chiffre d'affaires sont toujours complets.",
+                  "Conversion : visiteurs mesurés ayant payé, sur visiteurs mesurés.",
                   f"Coût IA en euros estimé au taux {_eur_usd()} € pour 1 $ (variable EUR_PAR_USD).",
                   "Marge estimée hors frais Stripe et hors TVA ; fabrication comptée seulement quand le devis de l'imprimeur est enregistré."],
     }

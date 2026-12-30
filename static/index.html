@@ -1561,7 +1561,7 @@
           return setTimeout(tick, 2500);
         }
         try { localStorage.removeItem('heros-avatar'); } catch (_) {}
-        try { if (!localStorage.getItem('mhm-achat-' + id)) { localStorage.setItem('mhm-achat-' + id, '1');      // une seule fois par commande
+        try { if (window.mesureOk && mesureOk() && !localStorage.getItem('mhm-achat-' + id)) { localStorage.setItem('mhm-achat-' + id, '1');      // une seule fois par commande
           window.mesure && mesure('achat', { value: (o.montant || 0) / 100, transaction_id: id }); } } catch (_) {}
         $('titreSuivi').textContent = 'Merci, votre commande est confirmée !';
         $('pct').style.width = '100%';

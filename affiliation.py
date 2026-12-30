@@ -8,6 +8,7 @@ Principe (simple et vérifiable) :
 - Commission calculée sur le montant payé HORS livraison, à la confirmation du paiement, « en attente ».
   Alex la valide (ou la refuse) après le délai de sécurité ; une commande annulée annule la commission. « Payée » est
   seulement un marquage, fait à la main par Alex après un virement qu'il décide lui-même.
+- Clics : comptés seulement avec l'accord du visiteur (suivi.accord) ; les ventes, liées au code promo, n'en dépendent pas.
 - Anti-abus : clics dédupliqués (empreinte anonyme par jour, sans IP stockée), pas de commission si l'acheteur est le
   partenaire lui-même, codes réservés, partenaire désactivable, tableau de bord partenaire en lecture seule sans données clients.
 """
@@ -63,20 +64,29 @@ def par_code(code):
 
 
 # ------------------------------------------------------------------ lien partenaire
+def noter_clic(code, page="/"):
+    """Compte le clic d'un visiteur ayant accepté la mesure (une fois par jour et par partenaire)."""
+    import suivi
+    a = par_code(code) if suivi.accord() else None
+    if not a or not a["actif"]:
+        return
+    jour = time.strftime("%Y-%m-%d")
+    brut = f"{request.headers.get('X-Forwarded-For', request.remote_addr or '')}|{request.headers.get('User-Agent', '')}|{jour}|{a['id']}"
+    emp = hashlib.sha256((os.getenv("SECRET_KEY", "mhm") + brut).encode()).hexdigest()[:24]      # anonyme, change chaque jour
+    with db._lock, db._db() as c:
+        if not c.execute("select 1 from affil_clics where affilie_id=? and empreinte=?", (a["id"], emp)).fetchone():
+            c.execute("insert into affil_clics (affilie_id, quand, empreinte, page) values (?,?,?,?)", (a["id"], time.time(), emp, page[:80]))
+
+
 @bp.get("/p/<code>")
 def lien(code):
     a = par_code(code)
     if not a or not a["actif"]:
         return redirect("/", 302)
-    jour = time.strftime("%Y-%m-%d")
-    brut = f"{request.headers.get('X-Forwarded-For', request.remote_addr or '')}|{request.headers.get('User-Agent', '')}|{jour}|{a['id']}"
-    emp = hashlib.sha256((os.getenv("SECRET_KEY", "mhm") + brut).encode()).hexdigest()[:24]      # anonyme, change chaque jour
     page = request.args.get("vers") or "/"
     if not page.startswith("/") or page.startswith("//"):
         page = "/"
-    with db._lock, db._db() as c:
-        if not c.execute("select 1 from affil_clics where affilie_id=? and empreinte=?", (a["id"], emp)).fetchone():
-            c.execute("insert into affil_clics (affilie_id, quand, empreinte, page) values (?,?,?,?)", (a["id"], time.time(), emp, page[:80]))
+    noter_clic(code, page)
     sep = "&" if "?" in page else "?"
     return redirect(f"{page}{sep}promo={a['code']}", 302)
 
@@ -265,7 +275,7 @@ td,th{{padding:10px;border-bottom:1px solid var(--trait);text-align:left;font-si
 .k div{{background:#fff;border:1px solid var(--trait);border-radius:14px;padding:14px}}.k b{{display:block;font-size:24px}}code{{background:#fff;padding:3px 8px;border-radius:6px}}</style></head>
 <body><main><h1 style="font:400 32px var(--titre)">Bonjour {escape(a['nom'])}</h1>
 <p>Votre lien : <code>{escape(B.base_url())}/p/{escape(a['code'])}</code> · votre code : <code>{escape(a['code'])}</code>{f" ({a['remise']} % de remise pour vos contacts)" if a['remise'] else ''}</p>
-<div class="k"><div>Clics<b>{s['clics']}</b></div><div>Ventes<b>{s['ventes']}</b></div><div>En attente<b>{e(s['en_attente'])}</b></div><div>Validées<b>{e(s['validee'])}</b></div><div>Payées<b>{e(s['payee'])}</b></div></div>
+<div class="k"><div>Clics mesurés<b>{s['clics']}</b></div><div>Ventes<b>{s['ventes']}</b></div><div>En attente<b>{e(s['en_attente'])}</b></div><div>Validées<b>{e(s['validee'])}</b></div><div>Payées<b>{e(s['payee'])}</b></div></div>
 <p style="font-size:14px">Commission : {a['taux']:g} % du montant payé hors livraison. Elle est validée par Mon Héros du Mois au plus tôt {DELAI_VALIDATION_JOURS} jours après la vente ; une commande annulée ou remboursée n'ouvre pas droit à commission.</p>
 <table><tr><th>Date</th><th>Montant (hors livraison)</th><th>Commission</th><th>Statut</th></tr>{lignes}</table></main></body></html>"""
     r = Response(html, mimetype="text/html")

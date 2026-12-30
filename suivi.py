@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Suivi des visiteurs et relances (onglet « Clients » de l'admin).
 
-- Parcours : mesure d'audience interne, sans cookie tiers ni outil externe. Chaque navigateur reçoit un identifiant aléatoire
+- Accord obligatoire : rien n'est enregistré avant l'accord du visiteur ni après un refus (accord(), relu à chaque requête).
+- Parcours : mesure d'audience interne, sans cookie tiers ni outil externe. Après accord, le navigateur reçoit un identifiant aléatoire
   (localStorage « mhm-v », aucune donnée personnelle) ; on garde seulement : nombre de visites, pages vues, étape la plus loin
   atteinte dans le configurateur, aperçu demandé, source (site d'origine). Rattaché à un compte si la personne est connectée,
   et à la commande si elle lance le paiement (pour savoir où les gens s'arrêtent). Effacé après 13 mois.
@@ -36,6 +37,12 @@ create table if not exists relances (cle text primary key, envoye real, email te
             pass
 
 
+def accord():
+    """Le visiteur a-t-il accepté la mesure d'audience ? Cookie « mhm-mesure » posé par static/mesure.js. Absent ou « non » : aucune
+    statistique facultative (visites, étapes, source d'une commande, clics) n'est enregistrée. À appeler pendant une requête."""
+    return request.cookies.get("mhm-mesure") in ("oui", "oui-pub")
+
+
 def _secret():
     f = db.DATA / ".secret_relance"
     if not f.exists():
@@ -65,6 +72,8 @@ def _source(ref, query):
 
 @bp.post("/api/p")
 def evenement():
+    if not accord():
+        return ("", 204)
     d = request.get_json(force=True, silent=True) or {}
     v, e = str(d.get("v") or ""), str(d.get("e") or "")
     if not re.fullmatch(r"[a-f0-9]{24}", v) or e not in RANG and e != "apercu":
@@ -74,6 +83,13 @@ def evenement():
         cl = comptes.client_courant()
     except Exception:
         cl = None
+    promo = (parse_qs(str(d.get("u") or "").lstrip("?")).get("promo") or [""])[0]
+    if e == "visite" and promo:                        # arrivé par un lien partenaire puis accord donné : le clic est compté ici
+        try:
+            import affiliation
+            affiliation.noter_clic(promo, urlparse(request.referrer or "").path or "/")
+        except Exception:
+            pass
     now = time.time()
     mobile = 1 if re.search(r"Mobi|Android|iPhone", request.headers.get("User-Agent", "")) else 0
     with db._db() as c:
@@ -115,6 +131,8 @@ ETAPES_NOMS = {"enfant": "le héros", "compagnons": "sa famille, ses animaux", "
 @bp.post("/api/la")
 def en_ligne_ping():
     """Signe de vie d'une page ouverte (toutes les 45 s, onglet visible) : identifiant aléatoire du visiteur, page, étape du créateur."""
+    if not accord():
+        return ("", 204)
     d = request.get_json(force=True, silent=True) or {}
     v = str(d.get("v") or "")
     if not re.fullmatch(r"[a-f0-9]{24}", v):
@@ -168,8 +186,8 @@ def origine_commande(oid):
 
 
 def noter_paiement(vid, oid):
-    """La personne lance le paiement : étape 5 et commande rattachée à son parcours."""
-    if not re.fullmatch(r"[a-f0-9]{24}", str(vid or "")):
+    """La personne lance le paiement : étape 5 et commande rattachée à son parcours (seulement avec son accord)."""
+    if not accord() or not re.fullmatch(r"[a-f0-9]{24}", str(vid or "")):
         return
     now = time.time()
     with db._lock, db._db() as c:
@@ -390,7 +408,7 @@ def relancer(genre, ident):
 def lien_relance():
     cle, t, u = request.args.get("c", ""), request.args.get("t", ""), request.args.get("u", "/")
     ok = hmac.compare_digest(t, hmac.new(_secret(), f"rl:{cle}".encode(), hashlib.sha256).hexdigest()[:16])
-    if ok:
+    if ok and accord():                                # le lien fonctionne toujours ; le clic n'est noté qu'avec l'accord
         with db._lock, db._db() as c:
             c.execute("update relances set clic=coalesce(clic, ?) where cle=?", (time.time(), cle))
         if cle.startswith("camp:"):

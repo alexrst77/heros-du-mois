@@ -177,7 +177,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   </div>
   <div class="prog" aria-hidden="true"><div class="barre"><i id="barre"></i></div><p><span id="progTxt"></span><span id="sauve"></span></p></div>
 </header>
-<main id="main"><div id="ecran" class="ecran" aria-live="polite"></div></main>
+<main id="main"><div id="ecran" class="ecran" aria-live="polite"></div><p class="reprendre"><a href="#" style="color:inherit" onclick="window.mesureChoix && mesureChoix();return false">Cookies</a></p></main>
 <div class="actions" id="actions" hidden><div class="in" id="actionsIn"></div></div>
 <dialog id="dlg"><button class="rond fermer" type="button" id="dlgX" aria-label="Fermer">✕</button><div class="fd" id="dlgC"></div></dialog>
 <script src="/static/mesure.js"></script>
@@ -322,7 +322,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     rendre();
     if (P.id) sauver(ETAPES[i].k);                                // étape mémorisée à chaque déplacement : un rechargement reprend ici, étapes passées comprises
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    try { fetch('/api/parcours/etape', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ etape: ETAPES[i].k }) }); } catch (_) {}
+    if (window.mesureOk && mesureOk()) try { fetch('/api/parcours/etape', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ etape: ETAPES[i].k }) }); } catch (_) {}
     noterPalier();
   }
   function suivant() {

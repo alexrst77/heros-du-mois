@@ -213,9 +213,11 @@ def nettoyer(d):
 
 
 def noter_etape(etape):
-    """Statistiques d'abandon : (jour, étape, visiteur anonyme). Aucune donnée personnelle."""
+    """Statistiques d'abandon : (jour, étape, visiteur anonyme), seulement avec l'accord du visiteur."""
     try:
-        import apercu
+        import apercu, suivi
+        if not suivi.accord():
+            return
         vis = apercu.visiteur(request)[:16]
         with db._lock, db._db() as c:
             c.execute("insert or ignore into etapes_stats (jour, etape, visiteur) values (?,?,?)", (time.strftime("%Y-%m-%d"), etape, vis))

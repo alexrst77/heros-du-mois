@@ -663,7 +663,7 @@ def pied():
             + col("Service", [("Livraison et retours", "/livraison"), ("Centre d'aide", "/aide"), ("Mon compte", "/compte"), ("Nous contacter", "/#contact"), ("Conditions de vente", "/cgv"),
                               ("Mentions légales", "/mentions-legales"), ("Confidentialité", "/confidentialite")])
             + "</div><div class='bas'><div class='paie'><b>Paiement sécurisé</b>" + CB + "</div>"
-            + "<a href='https://www.instagram.com/monherosdumois/' rel='noopener' target='_blank'>Instagram</a></div></div></footer>"
+            + "<a href='https://www.instagram.com/monherosdumois/' rel='noopener' target='_blank'>Instagram</a> <a href='#' onclick='window.mesureChoix&amp;&amp;mesureChoix();return false'>Cookies</a></div></div></footer>"
             + "<style>" + PIED_CSS + "</style>")
 
 

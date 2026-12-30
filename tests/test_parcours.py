@@ -389,6 +389,7 @@ ok(dbs_[0] == "2027-01" and len(dbs_) == 14 and all(len(CAL_.mois_du_calendrier(
 # suivi : le créateur pas à pas est relié à la source de trafic (étapes, paiement, pas de double compte)
 import suivi as SV_, pilotage as PI_, time as TM_
 V_ = "ab" * 12
+c.set_cookie("mhm-mesure", "oui")                         # visiteur ayant accepté la mesure d'audience
 c.post("/api/p", json={"v": V_, "e": "visite", "r": "https://www.exemple-source.fr/x", "u": ""})
 av_ = PI_.calculer(1)
 q_ = c.post("/api/projets", json={"donnees": d, "etape": "recap"}).get_json(); HQ_ = {"X-Projet-Jeton": q_["jeton"]}
@@ -412,5 +413,44 @@ ok("v: window.parcoursId ? parcoursId() : ''" in src_ and src_.count("noterPalie
 ok(src_.count("m.id = 'herr'; m.setAttribute('role', 'alert'); $('actions').prepend(m);") == 1 and 'id="herr"' not in src_, "/creer : message d'erreur du héros au-dessus du bouton")
 ok("if (validerHeros()) suivant(); else montrerManque();" in src_ and "(pointer: coarse)" in src_, "/creer : Continuer amène au premier champ manquant, sans ouvrir le clavier au doigt")
 ok(all(x_ in src_ for x_ in ("'son prénom'", "'son âge (0 à 17 ans)'", "'fille ou garçon'", "'avatar ou photo'", "'la photo'", "'Il manque : '")), "/creer : libellés d'erreur du héros inchangés")
+
+# refus du suivi interne : rien d'enregistré sans accord, commande inchangée
+import affiliation as AF_, hashlib as HL_
+AF_._init()
+with db._lock, db._db() as x_:
+    x_.execute("insert or ignore into affilies values ('aft','Test','p@example.com','TESTAF',10,0,1,'jt',0,'')")
+    x_.execute("insert or replace into relances (cle, envoye, email, sujet) values ('cmd:testrl', 1, 'x@example.com', 's')")
+def etat_():
+    with db._db() as x_:
+        return {t: [tuple(r) for r in x_.execute(f"select * from {t} order by 1,2,3")] for t in ("parcours", "etapes_stats", "affil_clics")} | {
+            "clic": [r[0] for r in x_.execute("select clic from relances where cle='cmd:testrl'")], "la": sorted(SV_.EN_LIGNE)}
+def tout_(v, ip):
+    """Toutes les entrées possibles d'une statistique facultative, puis une commande."""
+    h = {"X-Forwarded-For": ip}
+    for e in ("visite", "enfant", "compagnons", "commande", "apercu"): c.post("/api/p", json={"v": v, "e": e, "r": "https://autre.example/", "u": "?promo=TESTAF"}, headers=h)
+    c.post("/api/la", json={"v": v, "p": "/creer"}, headers=h); c.post("/api/parcours/etape", json={"etape": "theme"}, headers=h)
+    c.get("/p/TESTAF", headers=h)
+    t = SV_.hmac.new(SV_._secret(), b"rl:cmd:testrl", HL_.sha256).hexdigest()[:16]
+    ok(c.get(f"/rl?c=cmd:testrl&t={t}&u=/compte").headers["Location"].endswith("/compte"), "lien de rappel : redirection conservée")
+    n = c.post("/api/projets", json={"donnees": d, "etape": "recap"}, headers=h).get_json(); hj = {"X-Projet-Jeton": n["jeton"], **h}
+    c.put(f"/api/projets/{n['id']}", json={"donnees": d, "etape": "style"}, headers=hj)
+    r = c.post(f"/api/projets/{n['id']}/acheter", json={"v": v, "formule": "livre", "email": "test@example.com", "adresse": adr_, "cgv": True}, headers=hj)
+    return r.status_code, db.get(r.get_json()["id"])
+montants_ = []
+for nom_, val_, v_, ip_ in (("aucun choix", None, "c1" * 12, "9.9.9.1"), ("refus", "non", "c2" * 12, "9.9.9.2"), ("valeur inconnue", "x", "c3" * 12, "9.9.9.3")):
+    c.delete_cookie("mhm-mesure")
+    if val_: c.set_cookie("mhm-mesure", val_)
+    a_ = etat_(); st_, o_ = tout_(v_, ip_); b_ = etat_(); montants_.append(o_["montant"])
+    ok(a_ == b_, f"{nom_} : aucune visite, étape, présence, source ni clic enregistrés, même avec un identifiant envoyé de force")
+    ok(st_ == 200 and o_["statut"] == "attente_paiement" and SV_.origine_commande(o_["id"]) is None, f"{nom_} : commande créée, sans rattachement")
+c.set_cookie("mhm-mesure", "oui"); a_ = etat_(); st_, o_ = tout_("c4" * 12, "9.9.9.4"); b_ = etat_(); montants_.append(o_["montant"])
+ok(all(a_[k] != b_[k] for k in a_) and SV_.origine_commande(o_["id"]) == "autre.example" and len(b_["affil_clics"]) - len(a_["affil_clics"]) == 1, "accord : tout est mesuré, clic partenaire compté une seule fois")
+c.set_cookie("mhm-mesure", "non"); st_, o_ = tout_("c4" * 12, "9.9.9.4"); d_ = etat_()
+ok(d_ == b_ and SV_.origine_commande(o_["id"]) is None, "accord puis refus : plus rien n'est ajouté, l'historique reste tel quel")
+ok(len(set(montants_)) == 1, "même montant de commande avec ou sans accord")
+pr_ = PI_.calculer(1); ok((pr_["conversion_visiteur_commande_pct"] or 0) <= 100, "pilotage : conversion sur les visiteurs mesurés")
+cf_ = c.get("/confidentialite").get_data(as_text=True)
+ok("Avant votre accord, ou si vous refusez, rien de cela n'est enregistré" in cf_ and "améliorer le site : intérêt légitime" not in cf_ and 'id="cookies"' in cf_, "confidentialité : texte à jour")
+ok(all("mesureChoix" in c.get(u).get_data(as_text=True) for u in ("/", "/creer", "/creer/autres-creations", "/compte", "/tarifs", "/housses-de-porte", "/cgv", "/confidentialite")), "lien « Cookies » sur toutes les pages")
 
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)

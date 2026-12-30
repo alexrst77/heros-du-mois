@@ -363,7 +363,7 @@ function vueClients() {
       <div class="kpi"><div class="l">Comptes qui ont commandé <span>🛒</span></div><div class="n">${C.clients_payants}</div><div class="s">sur ${C.clients.length} comptes</div></div>
       <div class="kpi ${C.attente.length ? 'alerte' : ''}"><div class="l">Paiements non finis <span>💳</span></div><div class="n">${C.attente.length}</div><div class="s">à relancer peut-être</div></div>
     </div>
-    <div class="card"><h3>🧭 Où les gens s'arrêtent (${C.jours} derniers jours)</h3>${ent}
+    <div class="card"><h3>🧭 Où les gens s'arrêtent (${C.jours} derniers jours)</h3><p class="meta" style="margin:0 0 10px">Depuis le 30/12/2026, seuls les visiteurs qui acceptent la mesure sont comptés.</p>${ent}
       ${C.par_appareil ? `<div style="overflow-x:auto;margin-top:12px"><table><tr><th></th>${E.map(e => `<th class="r">${esc(e.etape)}</th>`).join('')}</tr>
         ${Object.entries(C.par_appareil).map(([k, v]) => `<tr><td><b>${k === 'mobile' ? '📱 Téléphone' : '💻 Ordinateur'}</b></td>${v.map((n, i) => `<td class="r">${n}${i && v[0] ? `<div class="meta">${Math.round(100 * n / v[0])} %</div>` : ''}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
       <p class="meta" style="margin:10px 0 0">Chaque ligne : visiteurs (navigateurs différents) arrivés au moins jusqu'à cette étape. En rouge : plus de la moitié s'arrête là.${pire && pire[1] > 0 ? ` <b>Plus grosse perte : avant « ${esc(pire[0].etape)} » (−${Math.round(pire[1] * 100)} %).</b>` : ''} Comptage depuis la mise en place du suivi (9 octobre 2026).</p>
@@ -399,7 +399,7 @@ function vueClients() {
         <td class="r">${c.commandes ? `<b>${c.commandes}</b> · ${eur(c.total)}` : c.non_payees ? '<span class="meta">paiement non fini</span>' : '—'}</td>
         <td class="r" style="white-space:nowrap">${btnRel('cli', c.id, c.relance, c.relancable)}${C.mail ? ` <button class="btn" onclick="composer({email:'${esc(c.email)}'})">✍️ Écrire</button>` : ''} <button class="btn" onclick="historique('${esc(c.email)}',this)">📜 Historique</button> <button class="btn" onclick="voirCompte('${esc(c.email)}')">👁️ Compte</button></td></tr>`).join('')}</table></div>`
       : '<div class="empty"><div class="big">👤</div>Aucun compte client' + (q ? ' pour cette recherche' : ' pour l\'instant') + '.</div>'}
-    <p class="meta">Les visites des comptes sont comptées quand la personne est connectée. Relance : un seul e-mail par création ou par compte, envoyé seulement quand tu cliques. Les visiteurs sans compte ni commande restent anonymes.</p>`;
+    <p class="meta">Les visites des comptes sont comptées quand la personne est connectée et a accepté la mesure d'audience. Relance : un seul e-mail par création ou par compte, envoyé seulement quand tu cliques. Les visiteurs sans compte ni commande restent anonymes.</p>`;
 }
 
 /* ================================================================ e-mails aux clients (personnel ou campagne) */
@@ -1108,7 +1108,7 @@ function vueParcours() {
   const S = PARC.stats, K = PARC.catalogue, pr = PARC.prix, max = Math.max(1, ...S.etapes.map(e => e.visiteurs));
   const NOMS = { age: 'Âge', theme: 'Thème', sujet: 'Sujet', message: 'Valeur', heros: 'Héros', personnages: 'Personnages', style: 'Style', police: 'Police', cherche: 'Cherche et trouve', langue: 'Langue', evenements: 'Souvenirs', dedicace: 'Dédicace', recap: 'Récapitulatif', paiement: 'Paiement lancé' };
   const tog = (rub, x) => `<label style="display:inline-flex;gap:6px;align-items:center;margin:3px 10px 3px 0"><input type="checkbox" ${x.actif ? 'checked' : ''} onchange="parcSet('${rub}','${x.cle}',{actif:this.checked})"> ${esc(x.nom)}</label>`;
-  return `<div class="card"><h3>🧭 Abandons par étape (${S.jours} derniers jours, visiteurs distincts, aucune donnée personnelle)</h3>
+  return `<div class="card"><h3>🧭 Abandons par étape (${S.jours} derniers jours, visiteurs distincts ayant accepté la mesure)</h3>
       <table>${S.etapes.map(e => `<tr><td>${NOMS[e.etape] || e.etape}</td><td style="width:60%"><div style="height:10px;border-radius:9px;background:#F0703C;width:${Math.round(e.visiteurs / max * 100)}%"></div></td><td class="r">${e.visiteurs}</td></tr>`).join('')}</table>
       <p class="meta">Projets créés : <b>${S.projets}</b> · livres numériques payés : <b>${S.achats_numeriques}</b> · passés au relié : <b>${S.passages_papier}</b>${S.taux_papier != null ? ` (${S.taux_papier} %)` : ''}</p></div>
     <div class="card"><h3>💶 Tarifs du parcours (lus dans Railway)</h3><p class="meta" style="margin:0">Livre numérique : <b>${eur(pr.numerique)}</b> (PRIX_EBOOK) · livre relié : <b>${eur(pr.relie)}</b> (PRIX_LIVRE_1) · déduction : le montant numérique réellement payé, une fois par livre · reste : ${eur(pr.complement)} + livraison (${eur(pr.port_fr_1)} pour 1 livre en France, PORT_1).<br>
