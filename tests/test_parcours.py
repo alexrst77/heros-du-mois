@@ -408,4 +408,9 @@ ok(achat_("n'importe quoi").status_code == 200 and achat_(None).status_code == 2
 src_ = c.get("/creer").get_data(as_text=True)
 ok("v: window.parcoursId ? parcoursId() : ''" in src_ and src_.count("noterPalier();") == 2, "/creer : étapes et paiement reliés au suivi interne")
 
+# lot 10 : étape du héros, message d'erreur dans la barre du bouton (toujours à l'écran) et premier champ manquant amené à l'écran
+ok(src_.count("m.id = 'herr'; m.setAttribute('role', 'alert'); $('actions').prepend(m);") == 1 and 'id="herr"' not in src_, "/creer : message d'erreur du héros au-dessus du bouton")
+ok("if (validerHeros()) suivant(); else montrerManque();" in src_ and "(pointer: coarse)" in src_, "/creer : Continuer amène au premier champ manquant, sans ouvrir le clavier au doigt")
+ok(all(x_ in src_ for x_ in ("'son prénom'", "'son âge (0 à 17 ans)'", "'fille ou garçon'", "'avatar ou photo'", "'la photo'", "'Il manque : '")), "/creer : libellés d'erreur du héros inchangés")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)

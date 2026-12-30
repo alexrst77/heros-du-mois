@@ -132,6 +132,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--action); outline
 /* boutons d'action */
 .actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: linear-gradient(180deg, rgba(255,248,240,0), var(--fond) 30%); padding: 18px 16px calc(14px + env(safe-area-inset-bottom)); }
 .actions .in { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; }
+/* champ obligatoire manquant : message au-dessus du bouton, toujours à l'écran, et champs concernés signalés */
+.actions .erreur { max-width: 760px; margin: 0 auto 10px; background: var(--carte); border: 1.5px solid var(--erreur); border-radius: 14px; padding: 9px 14px; line-height: 1.35; }
+.actions .erreur:empty { display: none; }
+main.avec-erreur { padding-bottom: 220px; }
+input[aria-invalid="true"] { border-color: var(--erreur); }
+.a-revoir .pill, .a-revoir .voie, .a-revoir .depot { border-color: var(--erreur); }
 .btn { appearance: none; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 99px; padding: 16px 22px; min-height: 54px;
        font: 800 17px/1 var(--texte); cursor: pointer; background: var(--action); color: #fff; box-shadow: 0 10px 20px -10px rgba(212, 90, 40, .8); text-decoration: none; }
 .btn:hover { background: var(--action-f); } .btn:disabled { opacity: .55; cursor: not-allowed; }
@@ -312,6 +318,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   function aller(k, s) {
     sens = s || 1;
     i = Math.max(0, Math.min(ETAPES.length - 1, typeof k === 'number' ? k : idx(k)));
+    herosSignale = false;
     rendre();
     if (P.id) sauver(ETAPES[i].k);                                // étape mémorisée à chaque déplacement : un rechargement reprend ici, étapes passées comprises
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -356,7 +363,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   }
 
   /* ---------------- rendu ---------------- */
-  function actions(html) { $('actions').hidden = !html; $('actionsIn').innerHTML = html || ''; }
+  function actions(html) { if ($('herr')) $('herr').remove(); document.querySelector('main').classList.remove('avec-erreur'); $('actions').hidden = !html; $('actionsIn').innerHTML = html || ''; }
   function rendre(sansAnim) {
     const e = ETAPES[i];
     progression();
@@ -439,21 +446,20 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     return `<div class="duo"><div class="champ"><label for="hp">Prénom</label><input type="text" id="hp" maxlength="20" autocomplete="off" value="${esc(h.prenom)}" placeholder="Ex. : Lina"></div>
       <div class="champ"><label for="ha">${anniv ? "Âge qu'il ou elle va fêter" : 'Âge'}</label><input type="number" id="ha" min="0" max="17" inputmode="numeric" value="${esc(h.age)}" placeholder="5"></div></div>
       <p class="aide" style="margin:-6px 0 14px">${anniv ? 'C\'est l\'âge fêté dans l\'histoire, repris tel quel.' : 'C\'est l\'âge du héros dans l\'histoire.'} ${lecteur() ? `La longueur des textes suit l'âge du lecteur, choisi au début : ${esc(lecteur().nom)}.` : 'La longueur des textes suit l\'âge du lecteur, choisi au début.'}</p>
-      <div class="champ"><span class="lab">C'est…</span><div class="pills">${[['fille', 'une fille'], ['garcon', 'un garçon']].map(([v, l]) => `<button type="button" class="pill" aria-pressed="${h.genre === v}" data-genre="${v}">${l}</button>`).join('')}</div></div>
+      <div class="champ" id="hgenre"><span class="lab">C'est…</span><div class="pills">${[['fille', 'une fille'], ['garcon', 'un garçon']].map(([v, l]) => `<button type="button" class="pill" aria-pressed="${h.genre === v}" data-genre="${v}">${l}</button>`).join('')}</div></div>
       <div class="champ"><span class="lab">Dans le texte, on dit <span class="fac">facultatif</span></span><div class="pills">${[['il', '« il »'], ['elle', '« elle »'], ['prenom', 'son prénom, sans « il » ni « elle »']].map(([v, l]) => `<button type="button" class="pill" aria-pressed="${h.pronoms === v}" data-pron="${v}">${l}</button>`).join('')}</div></div>
       <span class="lab" style="font-weight:700;display:block;margin:6px 0 8px">Son apparence dans le livre</span>
-      <div class="voies"><button type="button" class="voie" aria-pressed="${h.voie === 'avatar'}" data-voie="avatar"><span class="emo">${ico('avatar')}</span><b>Créer son avatar</b><span>Sans photo : teint, cheveux, yeux, lunettes, tenue…</span></button>
+      <div class="voies" id="hvoie"><button type="button" class="voie" aria-pressed="${h.voie === 'avatar'}" data-voie="avatar"><span class="emo">${ico('avatar')}</span><b>Créer son avatar</b><span>Sans photo : teint, cheveux, yeux, lunettes, tenue…</span></button>
         <button type="button" class="voie" aria-pressed="${h.voie === 'photo'}" data-voie="photo"><span class="emo">${ico('photo')}</span><b>Utiliser une photo</b><span>Facultatif. Elle sert de modèle à l'illustrateur, jamais collée dans le livre.</span></button></div>
       <div id="voieZone"></div>
       <details class="boite" ${h.passions || h.plat || h.details ? 'open' : ''}><summary style="font-weight:700;cursor:pointer">Ce qu'il aime, ses petits détails <span class="fac">facultatif</span></summary>
         <div class="champ" style="margin-top:12px"><label for="hl">Loisirs, centres d'intérêt</label><input type="text" id="hl" maxlength="120" value="${esc(h.passions)}" placeholder="Ex. : dessin, vélo, les volcans"></div>
         <div class="champ"><label for="hf">Plat préféré</label><input type="text" id="hf" maxlength="60" value="${esc(h.plat)}" placeholder="Ex. : les crêpes"></div>
-        <div class="champ"><label for="hd">Détail distinctif</label><input type="text" id="hd" maxlength="120" value="${esc(h.details)}" placeholder="Ex. : une petite tache de naissance sur la joue, toujours une casquette"></div></details>
-      <p class="erreur" id="herr" role="alert"></p>`;
+        <div class="champ"><label for="hd">Détail distinctif</label><input type="text" id="hd" maxlength="120" value="${esc(h.details)}" placeholder="Ex. : une petite tache de naissance sur la joue, toujours une casquette"></div></details>`;
   }
   function apresHeros() {
     const h = P.d.heros;
-    const maj = () => { sauver(); validerHeros(false); };
+    const maj = () => { sauver(); revoirHeros(); };
     const fete = P.d.sujet === 'anniversaire';                      // le champ affiché demande l'âge à fêter : le serveur n'ajoute pas un an
     if (!!h.age_fete !== fete) { h.age_fete = fete; sauver(); }
     $('hp').oninput = e => { h.prenom = e.target.value.replace(/^./, c => c.toUpperCase()); maj(); };
@@ -463,6 +469,8 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     $('hd').oninput = e => { h.details = e.target.value; sauver(); };
     zoneVoie();
     actions('<button class="btn" type="button" data-act="heros-ok">Continuer</button>');
+    const m = document.createElement('p'); m.className = 'erreur'; m.id = 'herr'; m.setAttribute('role', 'alert'); $('actions').prepend(m);
+    revoirHeros();
   }
   function zoneVoie() {
     const h = P.d.heros, z = $('voieZone'); if (!z) return;
@@ -471,7 +479,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     } else if (h.voie === 'photo') {
       z.innerHTML = `<div id="voiePh">${zonePhoto('heros', h.photo)}</div><details class="boite" open><summary style="font-weight:700;cursor:pointer">Vérifiez ces détails pour guider l'illustration</summary>
         <p class="aide">La photo guide le visage et les traits ; ces couleurs évitent les erreurs (une photo peut tromper sur la lumière).</p><div id="voieEd"></div></details>`;
-      brancherPhoto('heros', id => { h.photo = id; sauver(); $('voiePh').innerHTML = zonePhoto('heros', h.photo); });
+      brancherPhoto('heros', id => { h.photo = id; sauver(); $('voiePh').innerHTML = zonePhoto('heros', h.photo); revoirHeros(); });
     } else z.innerHTML = '';
     editeurHeros();
   }
@@ -481,15 +489,36 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     if (!COIF[h.avatar.genre].includes(h.avatar.coiffure)) h.avatar.coiffure = COIF[h.avatar.genre][0];
     z.innerHTML = h.voie === 'photo' ? editeur('enfant', h.avatar, 'heros', ['peau', 'couleur_cheveux', 'coiffure', 'yeux', 'lunettes', 'tenue', 'couleur_tenue']) : editeur('enfant', h.avatar, 'heros');
   }
-  function validerHeros(montrer) {
+  let herosSignale = false;                   // vrai après un « Continuer » refusé : le message suit alors les corrections
+  function manquesHeros() {                   // [libellé du message, bloc à montrer, élément à focaliser], dans l'ordre de la page
     const h = P.d.heros, err = [];
-    if (!h.prenom || !h.prenom.trim()) err.push('son prénom');
-    if (h.age === '' || h.age == null || +h.age > 17) err.push('son âge (0 à 17 ans)');
-    if (!h.genre) err.push('fille ou garçon');
-    if (!h.voie) err.push('avatar ou photo');
-    if (h.voie === 'photo' && !h.photo) err.push('la photo');
-    if (montrer && $('herr')) $('herr').textContent = err.length ? 'Il manque : ' + err.join(', ') + '.' : '';
+    if (!h.prenom || !h.prenom.trim()) err.push(['son prénom', 'hp', 'hp']);
+    if (h.age === '' || h.age == null || +h.age > 17) err.push(['son âge (0 à 17 ans)', 'ha', 'ha']);
+    if (!h.genre) err.push(['fille ou garçon', 'hgenre']);
+    if (!h.voie) err.push(['avatar ou photo', 'hvoie']);
+    if (h.voie === 'photo' && !h.photo) err.push(['la photo', 'voiePh', $('env-heros') ? 'env-heros' : 'file-heros']);
+    return err;
+  }
+  function validerHeros() {
+    const err = manquesHeros();
+    herosSignale = !!err.length;
+    if ($('herr')) {
+      const t = err.length ? 'Il manque : ' + err.map(e => e[0]).join(', ') + '.' : '';
+      if ($('herr').textContent !== t) $('herr').textContent = t;
+      document.querySelector('main').classList.toggle('avec-erreur', !!t);
+      ['hp', 'ha'].forEach(k => { const x = $(k), on = err.some(e => e[1] === k); if (on) { x.setAttribute('aria-invalid', 'true'); x.setAttribute('aria-describedby', 'herr'); } else { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); } });
+      ['hgenre', 'hvoie', 'voiePh'].forEach(k => { if ($(k)) $(k).classList.toggle('a-revoir', err.some(e => e[1] === k)); });
+    }
     return !err.length;
+  }
+  function revoirHeros() { if (herosSignale) validerHeros(); }
+  function montrerManque() {                  // amène le premier champ manquant à l'écran, avec le focus
+    const e = manquesHeros()[0]; if (!e) return;
+    const bloc = $(e[1]); let f = e[2] ? $(e[2]) : bloc.querySelector('button');
+    if (f.matches('input[type=text], input[type=number]') && matchMedia('(pointer: coarse)').matches) { f = f.closest('.champ'); f.tabIndex = -1; }   // écran tactile : le clavier ne s'ouvre pas tout seul
+    f.focus({ preventScroll: true });
+    const vue = e[1] === 'voiePh' ? (f.id === 'env-heros' ? f : bloc.querySelector('.depot')) : bloc.closest('.champ') || bloc;
+    vue.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   /* éditeur d'avatar : mêmes options que le créateur, aperçu immédiat */
@@ -842,7 +871,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     if (D.ch) { if (D.ferme) $('dlg').close(); return choisir(D.ch, D.v); }
     if (D.chercheOui) { P._chercheOuvert = true; if (!P.d.cherche || P.d.cherche === 'non') { P.d.cherche = ''; } return rendre(true); }
     if (D.genre) { const h = P.d.heros; h.genre = D.genre; if (h.avatar) h.avatar.genre = D.genre;
-      document.querySelectorAll('[data-genre]').forEach(x => x.setAttribute('aria-pressed', x.dataset.genre === D.genre)); sauver(); editeurHeros(); return; }
+      document.querySelectorAll('[data-genre]').forEach(x => x.setAttribute('aria-pressed', x.dataset.genre === D.genre)); sauver(); editeurHeros(); revoirHeros(); return; }
     if (D.pron) { P.d.heros.pronoms = P.d.heros.pronoms === D.pron ? '' : D.pron;
       document.querySelectorAll('[data-pron]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pron === P.d.heros.pronoms)); sauver(); return; }
     if (D.voie) { P.d.heros.voie = D.voie; sauver(); return rendre(true); }
@@ -857,14 +886,14 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     if (D.persoSuppr) { const x = P.d.personnages[+D.persoSuppr]; if (x.photo) { try { await api(`/api/projets/${P.id}/photos/${x.photo}`, { method: 'DELETE' }); } catch (_) {} }
       P.d.personnages.splice(+D.persoSuppr, 1); sauver(); return rendre(true); }
     if (D.pvoie) { P.d.personnages[edition].voie = D.pvoie; sauver(); return rendre(true); }
-    if (D.photoChanger) { const role = D.photoChanger; if (role === 'heros') { P.d.heros.photo = ''; $('voiePh').innerHTML = zonePhoto('heros', ''); brancherPhoto('heros', id => { P.d.heros.photo = id; sauver(); $('voiePh').innerHTML = zonePhoto('heros', id); }); } else { P.d.personnages[+role.split('_')[1]].photo = ''; rendre(true); } return; }
+    if (D.photoChanger) { const role = D.photoChanger; if (role === 'heros') { P.d.heros.photo = ''; $('voiePh').innerHTML = zonePhoto('heros', ''); brancherPhoto('heros', id => { P.d.heros.photo = id; sauver(); $('voiePh').innerHTML = zonePhoto('heros', id); revoirHeros(); }); } else { P.d.personnages[+role.split('_')[1]].photo = ''; rendre(true); } return; }
     if (D.photoSuppr) { try { await api(`/api/projets/${P.id}/photos/${D.ph}`, { method: 'DELETE' }); } catch (_) {}
       if (D.photoSuppr === 'heros') { P.d.heros.photo = ''; zoneVoie(); } else { P.d.personnages[+D.photoSuppr.split('_')[1]].photo = ''; rendre(true); } sauver(); toast('Photo supprimée'); return; }
     if (D.edit) { depuisRecap = true; return aller(D.edit, -1); }
     switch (D.act) {
       case 'suivant': return suivant();
       case 'recap': depuisRecap = false; return aller('recap', 1);
-      case 'heros-ok': if (validerHeros(true)) suivant(); return;
+      case 'heros-ok': if (validerHeros()) suivant(); else montrerManque(); return;
       case 'perso-annuler': { const x = P.d.personnages[edition]; if (!x.nom && !x.relation) P.d.personnages.splice(edition, 1); edition = null; sauver(); return rendre(); }
       case 'perso-ok': { const x = P.d.personnages[edition], m = persoValide(x); if (m) { $('perr').textContent = m; return; } edition = null; sauver(); return rendre(); }
       case 'apercu': return lancerApercu();
