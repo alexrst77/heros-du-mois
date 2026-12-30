@@ -266,6 +266,18 @@ def prix_livre():
     return {"livre": _eur(livre), "port": _eur(port), "livre_total": _eur(livre + port), "pdf": _eur(P.PRIX_EBOOK)}
 
 
+# Pages du calendrier et du cahier : (nom affiché devant le prix, précision sous le prix)
+PRIX_EXTRA = {"calendrier": ("Calendrier seul", "12 mois à partir du mois de votre choix."),
+              "coloriage": ("Cahier seul", "")}
+
+
+def prix_extra(quoi):
+    """Prix du calendrier ou du cahier commandé seul, sa livraison en France métropolitaine et le total : mêmes fonctions que le paiement."""
+    import paiement as P
+    prix, port = P.FORMULES[quoi]["prix"], P.frais_port(quoi, "FR")
+    return {"prix": _eur(prix), "port": _eur(port), "total": _eur(prix + port)}
+
+
 # Pages avec un accès au feuilletage de l'accueil : (livre ouvert à l'arrivée ou None = le choix des trois livres, texte du bouton)
 FEUILLETER = {"livre-anniversaire-personnalise": (None, "Feuilleter un exemple"),
               "livre-emotions-enfant": ("leo", "Feuilleter « Léo », sur la peur du noir"),
@@ -290,7 +302,12 @@ def _liens_second(slug):
 def _sous_cta(slug):
     """Sous le bouton principal : prix livré (pages du livre), et ce qu'on voit gratuitement avant de payer."""
     gratuit = "Gratuit pour commencer, sans inscription. Vous voyez sa couverture avant de payer."
-    if PRODUIT_DE.get(slug) != "livre":
+    quoi = PRODUIT_DE.get(slug)
+    if quoi in PRIX_EXTRA:
+        x, (nom, note) = prix_extra(quoi), PRIX_EXTRA[quoi]
+        return (f'<p class="prix-p"><b>{x["total"]} livré</b> en France métropolitaine, hors options<span>{nom} {x["prix"]} + livraison {x["port"]}.'
+                f'{" " + note if note else ""}</span></p><p class="ia-l">{gratuit}</p>')
+    if quoi != "livre":
         return f'<p class="ia-l">{gratuit}</p>'
     x = prix_livre()
     photo = "Aucune photo demandée : un avatar suffit. " if "?" in PAGES[slug]["cta"][1] else "Photo facultative : un avatar suffit. "   # « ? » : créateur d'origine, sans photo

@@ -371,4 +371,19 @@ occ = re.search(r'id="fetes".*?</section>', acc, re.S)
 ok(bool(occ) and """<p class="lien-occ"><a href="/livre-anniversaire-personnalise">Découvrir le livre d'anniversaire personnalisé</a></p>""" in occ[0], "accueil, occasions : lien vers la page anniversaire")
 ok(all(c.get(u).status_code == 200 for u in ("/livre-doudou-personnalise", "/livre-anniversaire-personnalise")), "pages doudou et anniversaire : réponse 200")
 
+# lot 9 : pages calendrier et cahier, prix seul et total livré sous le premier bouton, calculés comme au paiement
+import paiement as PAY_, seo as SEO_, calendrier as CAL_, datetime as DT_
+for u_, q_, nom_ in (("/calendrier-personnalise-enfant", "calendrier", "Calendrier seul"), ("/cahier-coloriage-personnalise", "coloriage", "Cahier seul")):
+    h_ = c.get(u_).get_data(as_text=True); tete_ = re.search(r'<section class="tete">.*?</section>', h_, re.S)[0]
+    e_ = lambda n: f"{n / 100:.2f}".replace(".", ",") + " €"
+    prix_, port_, total_ = PAY_.FORMULES[q_]["prix"], PAY_.frais_port(q_, "FR"), PAY_.total(q_, "FR")
+    ok(prix_ + port_ == total_ and f"<b>{e_(total_)} livré</b> en France métropolitaine, hors options" in tete_ and f"{nom_} {e_(prix_)} + livraison {e_(port_)}." in tete_, f"{u_} : prix seul et total livré identiques au paiement")
+    ok(f'href="/creer?produit={q_}"' in tete_ and tete_.index("/creer?produit=") < tete_.index("prix-p"), f"{u_} : prix sous le premier bouton, lien vers le parcours inchangé")
+    ok(("12 mois à partir du mois de votre choix" in tete_) == (q_ == "calendrier"), f"{u_} : mention du premier mois sur le calendrier seulement")
+    garde_ = PAY_.FORMULES[q_]["prix"]; PAY_.FORMULES[q_]["prix"] = 1234
+    try: ok(SEO_.prix_extra(q_)["prix"] == "12,34 €", f"{u_} : le prix suit la grille")
+    finally: PAY_.FORMULES[q_]["prix"] = garde_
+dbs_ = CAL_.debuts_possibles(DT_.date(2026, 12, 30))
+ok(dbs_[0] == "2027-01" and len(dbs_) == 14 and all(len(CAL_.mois_du_calendrier(d)) == 12 for d in dbs_), "calendrier : premier mois futur au choix, toujours 12 mois")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)
