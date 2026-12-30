@@ -303,6 +303,12 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     $('progTxt').textContent = ETAPES[i].k === 'recap' ? 'Récapitulatif' : `Étape ${i + 1} sur ${n - 1}`;
     $('retour').hidden = i === 0;
   }
+  /* suivi interne du site (mesure.js) : mêmes paliers que l'autre créateur, envoyés une seule fois chacun */
+  let palier = '';
+  function noterPalier() {
+    const n = i >= idx('recap') ? 'commande' : i > idx('heros') ? 'compagnons' : i > 0 ? 'enfant' : 'visite';
+    if (n !== palier) { palier = n; window.parcours && parcours(n); }
+  }
   function aller(k, s) {
     sens = s || 1;
     i = Math.max(0, Math.min(ETAPES.length - 1, typeof k === 'number' ? k : idx(k)));
@@ -310,6 +316,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     if (P.id) sauver(ETAPES[i].k);                                // étape mémorisée à chaque déplacement : un rechargement reprend ici, étapes passées comprises
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     try { fetch('/api/parcours/etape', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ etape: ETAPES[i].k }) }); } catch (_) {}
+    noterPalier();
   }
   function suivant() {
     if (depuisRecap) {                                            // retour au récapitulatif, sauf si un choix dépendant doit être revu
@@ -770,7 +777,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     try {
       await sauverMaintenant();
       const j = await api('/api/projets/' + P.id + '/apercu', { method: 'POST', body: '{}' });
-      apercuId = j.id; suivreApercu();
+      apercuId = j.id; window.parcours && parcours('apercu'); suivreApercu();
     } catch (e) { z.innerHTML = `<p class="erreur">${esc(e.message)}</p>`; }
   }
   async function suivreApercu() {
@@ -796,7 +803,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
     P.email = mail; b.disabled = true; b.textContent = 'Ouverture du paiement sécurisé…';
     try {
       await sauverMaintenant();
-      const j = await api('/api/projets/' + P.id + '/acheter', { method: 'POST', body: JSON.stringify({ formule: 'livre', email: mail, adresse, ebook: !!P.ebook, cgv: true, renonce_retractation: !!(P.ebook && $('retr').checked), code_promo: $('promo').value.trim(), apercu: apercuId }) });
+      const j = await api('/api/projets/' + P.id + '/acheter', { method: 'POST', body: JSON.stringify({ v: window.parcoursId ? parcoursId() : '', formule: 'livre', email: mail, adresse, ebook: !!P.ebook, cgv: true, renonce_retractation: !!(P.ebook && $('retr').checked), code_promo: $('promo').value.trim(), apercu: apercuId }) });
       location.href = j.url;
     } catch (e) { err.textContent = e.message; b.disabled = false; b.textContent = 'Payer'; devisCommande(); if (e.j && e.j.suivi) location.href = e.j.suivi; }
   }
@@ -889,6 +896,7 @@ dialog .fermer { position: absolute; top: 10px; right: 10px; }
   if (['fille', 'garcon'].includes(q.get('genre')) && !P.d.heros.genre) P.d.heros.genre = q.get('genre');      // « Une fille / Un garçon » choisi sur l'accueil
   if (P.id && P.etape && idx(P.etape) > 0) { const m = aRevoir(); i = P.etape === 'recap' || P.etape === 'paiement' ? idx('recap') : idx(P.etape); if (m && idx(m) < i) i = idx(m); }
   rendre();
+  noterPalier();
   if (ancien) {
     const b = document.createElement('div'); b.className = 'reprise'; b.setAttribute('role', 'status');
     b.innerHTML = `Vous aviez commencé ${ancien.prenom ? 'le livre de ' + esc(ancien.prenom) : 'un autre livre'} : il est gardé. <a href="/creer?projet=${encodeURIComponent(ancien.id)}&j=${encodeURIComponent(ancien.jeton)}">Le reprendre</a>`;

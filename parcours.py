@@ -587,6 +587,11 @@ def acheter(pid):
             log(f"commande {oid} : rattachement au compte impossible : {e}")
     maj(pid, statut="attente_paiement", commande_numerique=oid, email=email, etape="paiement")
     noter_etape("paiement")
+    try:
+        import suivi
+        suivi.noter_paiement(d.get("v"), oid)              # commande rattachée au parcours du visiteur (source de trafic), comme l'autre créateur
+    except Exception as e:
+        log(f"commande {oid} : parcours non noté : {e}")
     if m_carte and m_carte >= montant:                 # tout est réglé par la carte cadeau
         B.confirm_paid(oid)
         return jsonify(id=oid, url=f"/mon-livre/{pid}?j={p['jeton']}&carte=1")

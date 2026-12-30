@@ -386,4 +386,26 @@ for u_, q_, nom_ in (("/calendrier-personnalise-enfant", "calendrier", "Calendri
 dbs_ = CAL_.debuts_possibles(DT_.date(2026, 12, 30))
 ok(dbs_[0] == "2027-01" and len(dbs_) == 14 and all(len(CAL_.mois_du_calendrier(d)) == 12 for d in dbs_), "calendrier : premier mois futur au choix, toujours 12 mois")
 
+# suivi : le créateur pas à pas est relié à la source de trafic (étapes, paiement, pas de double compte)
+import suivi as SV_, pilotage as PI_, time as TM_
+V_ = "ab" * 12
+c.post("/api/p", json={"v": V_, "e": "visite", "r": "https://www.exemple-source.fr/x", "u": ""})
+av_ = PI_.calculer(1)
+q_ = c.post("/api/projets", json={"donnees": d, "etape": "recap"}).get_json(); HQ_ = {"X-Projet-Jeton": q_["jeton"]}
+for e_ in ("enfant", "compagnons", "commande"): c.post("/api/p", json={"v": V_, "e": e_, "r": "", "u": ""})
+with db._lock, db._db() as x_: x_.execute("update projets set cree=? where id=?", (PI_.LIAISON_CREATEUR + 1, q_["id"]))
+ap_ = PI_.calculer(1)
+ok(ap_["creations_commencees"] - av_["creations_commencees"] == 1 and ap_["creations_terminees"] - av_["creations_terminees"] == 1, "pilotage : une création du livre comptée une seule fois")
+adr_ = {"nom": "Test Fictif", "adresse1": "1 rue du Test", "code_postal": "75001", "ville": "Paris", "pays": "FR", "telephone": "0600000000"}
+def achat_(v):
+    n_ = c.post("/api/projets", json={"donnees": d, "etape": "recap"}).get_json()
+    return c.post(f"/api/projets/{n_['id']}/acheter", json={"v": v, "formule": "livre", "email": "test@example.com", "adresse": adr_, "cgv": True}, headers={"X-Projet-Jeton": n_["jeton"]})
+r_ = achat_(V_); o_ = (r_.get_json() or {}).get("id")
+ok(r_.status_code == 200 and SV_.origine_commande(o_) == "exemple-source.fr", "achat du livre : commande rattachée à la source du visiteur")
+s_ = PI_.calculer(1)["sources"]["exemple-source.fr"]
+ok(s_["visiteurs"] == 1 and s_["paiement"] == 1, "pilotage : paiement du livre compté dans sa source")
+ok(achat_("n'importe quoi").status_code == 200 and achat_(None).status_code == 200, "achat du livre : identifiant de suivi absent ou invalide, sans effet sur la commande")
+src_ = c.get("/creer").get_data(as_text=True)
+ok("v: window.parcoursId ? parcoursId() : ''" in src_ and src_.count("noterPalier();") == 2, "/creer : étapes et paiement reliés au suivi interne")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)

@@ -19,6 +19,10 @@ import commandes as db
 bp = Blueprint("pilotage", __name__)
 PAYEES = ("payee", "generation", "a_verifier", "erreur", "envoyee_impression", "expediee", "attente_fete", "housse_a_commander")
 
+# Depuis cette date (30/12/2026), le créateur pas à pas envoie ses étapes au suivi des visiteurs : ses brouillons sont déjà dans
+# « parcours ». Les brouillons plus anciens restent comptés à part, sinon ils seraient perdus ; les récents, sinon comptés deux fois.
+LIAISON_CREATEUR = 1798646511
+
 
 def _admin():
     import boutique as B
@@ -49,7 +53,7 @@ def calculer(jours=30, maintenant=None):
         except Exception:
             ap = []
         try:
-            proj = [dict(r) for r in c.execute("select statut, etape from projets where cree >= ?", (debut,))]
+            proj = [dict(r) for r in c.execute("select statut, etape from projets where cree >= ? and cree < ?", (debut, LIAISON_CREATEUR))]
         except Exception:
             proj = []
         try:
