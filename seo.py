@@ -347,6 +347,7 @@ def _livraison():
 
 
 def _tarifs():
+    import housses
     import paiement as P
     g = P.grille(); F = g["formules"]
     lignes = lambda rows: "<table class='t'>" + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows) + "</table>"
@@ -358,7 +359,7 @@ def _tarifs():
     autres = [("Calendrier seul", _eur(g["calendrier"]["seul"])), ("Calendrier avec une autre création", _eur(g["calendrier"]["ajout"])),
               ("Cahier de coloriage seul", _eur(g["coloriage"]["seul"])), ("Cahier de coloriage avec une autre création", _eur(g["coloriage"]["ajout"]))]
     autres += [(v["nom"] + ", livraison comprise", _eur(v["prix"])) for v in g["objets"].values()]
-    autres += [("<a href='/housses-de-porte'>Housse de porte personnalisée</a> (+ livraison " + _eur(g["housse"]["port"]) + " en France, colis à part)", _eur(g["housse"]["prix"]))]
+    autres += [("<a href='/housses-de-porte'>Housse de porte personnalisée</a> (+ livraison " + _eur(g["housse"]["port"]) + " en France, colis à part)" + ("" if housses.COMMANDES_OUVERTES else "<br>Commandes temporairement suspendues"), _eur(g["housse"]["prix"]))]
     port = _port_lignes(g)
     return [("Ses livres d'aventures", [lignes(livres), "Couverture rigide, 18 pages illustrées. Les livres d'une commande partent ensemble, dans un seul colis."]),
             ("E-book", [lignes(ebook), "Le PDF à lire sur tablette ou téléphone, envoyé par e-mail. Vous pourrez commander la version imprimée plus tard, sans recréer le livre."]),

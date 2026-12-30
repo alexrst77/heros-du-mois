@@ -6,6 +6,8 @@
 - Paiement Stripe comme le reste du site. Fabrication : Alex commande la housse chez le fournisseur depuis l'admin (fichier décor +
   prénom téléchargeable), puis la marque expédiée avec le lien de suivi. Aucune connexion automatique au fournisseur pour l'instant.
 - Le prénom n'est envoyé au serveur qu'au moment de la commande (il faut l'imprimer). Avant, l'aperçu se fait dans le navigateur.
+- Nouvelles commandes SUSPENDUES par Alex le 30/12/2026 (COMMANDES_OUVERTES) : catalogue, fiches et prix restent visibles, les commandes
+  déjà passées suivent leur cours. Réouverture seulement sur accord direct d'Alex, après validation des fichiers d'impression.
 - HOUSSES_DESACTIVE=1 dans Railway : la rubrique disparaît (pages 404, plus de carte ni de suggestion).
 """
 import hashlib
@@ -39,6 +41,16 @@ NOMS_PAYS = {"FR": "France", "BE": "Belgique", "LU": "Luxembourg", "MC": "Monaco
 
 def actif():
     return os.getenv("HOUSSES_DESACTIVE") != "1"
+
+
+# Suspension des nouvelles commandes (décision d'Alex, 30/12/2026). Ne remettre à True que sur son accord direct.
+COMMANDES_OUVERTES = False
+MSG_SUSPENDU = "Commandes temporairement suspendues — nos décors restent à découvrir."
+
+
+def refus_suspendu():
+    """Réponse à toute tentative de nouvelle commande de housse pendant la suspension : rien n'est créé, Stripe n'est pas appelé."""
+    return jsonify(erreur=MSG_SUSPENDU, suspendu=True), 409
 
 
 def catalogue():
@@ -82,7 +94,7 @@ def _eur(c):
 def api_housses():
     if not actif():
         return jsonify(demo=False, actif=False)
-    return jsonify(demo=True, actif=True, prix=paiement.PRIX_HOUSSE, port=paiement.PORT_FR[1], delai=DELAI,
+    return jsonify(demo=True, actif=True, commandes_ouvertes=COMMANDES_OUVERTES, prix=paiement.PRIX_HOUSSE, port=paiement.PORT_FR[1], delai=DELAI,
                    decors=[_public(d) for d in catalogue()["decors"]])
 
 
@@ -121,6 +133,8 @@ def commander():
     import boutique as B
     if not actif():
         abort(404)
+    if not COMMANDES_OUVERTES:
+        return refus_suspendu()
     d = request.get_json(force=True, silent=True) or {}
     deja, url_deja, cle_idem = B.commande_en_double(dict(d, _produit="housse"))
     if deja:
@@ -346,6 +360,7 @@ CSS = """
 .simus figure{margin:0}.simus img{width:100%;border-radius:14px;display:block}
 .simus figcaption{font-size:13px;color:var(--encre-2);margin-top:6px}
 .autres .grille{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.autres .grille img{max-height:240px}
+.suspendu{background:#FFF6DC;border:2px solid var(--encre);border-radius:14px;padding:14px 16px;font-weight:800;margin:16px 0 0}
 .faits{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}.faits li{padding-left:26px;position:relative}.faits li:before{content:"✓";position:absolute;left:0;font-weight:900}
 """
 
@@ -387,6 +402,12 @@ FAQ = [
 ]
 
 
+def _faq():
+    """Questions affichées : pendant la suspension, aucun délai de réception n'est annoncé."""
+    return "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a if COMMANDES_OUVERTES else a.replace(' avant de commander', ' sur la fiche du décor'))}</p></details>"
+                   for q, a in FAQ if COMMANDES_OUVERTES or not q.startswith("Quand vais-je"))
+
+
 @bp.get("/housses-de-porte")
 def galerie():
     if not actif():
@@ -396,13 +417,13 @@ def galerie():
         f"<li><a href='/housses-de-porte/{escape(d['slug'])}'><img src='{escape(d['images']['decor'])}' alt='{escape(d['alt']['decor'])}' "
         f"width='560' height='1400' loading='lazy'><b>{escape(d['nom'])}</b><span>{escape(d['collection'])} · {_eur(paiement.PRIX_HOUSSE)}</span></a></li>"
         for d in cat)
-    faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in FAQ)
+    faq = _faq()
     corps = f"""<nav class='ariane' aria-label="Fil d'Ariane"><a href='/'>Accueil</a> › Housses de porte</nav>
 <section class='tete'>
   <div><span class='kick'>Nouveau</span><h1>Sa porte devient magique</h1>
-    <p class='intro'>Une housse de porte illustrée, à enfiler sur la porte de sa chambre. Choisissez un décor, ajoutez son prénom si vous le souhaitez, et voyez le résultat avant de commander.</p>
-    <a class='btn' href='#decors'>Choisir un décor</a>
-    <p class='ia-l'>{_eur(paiement.PRIX_HOUSSE)} + livraison ({_eur(paiement.PORT_FR[1])} en France) · fabriquée à la commande, {DELAI[0]} à {DELAI[1]} jours ouvrés</p></div>
+    <p class='intro'>Une housse de porte illustrée, à enfiler sur la porte de sa chambre. Choisissez un décor, ajoutez son prénom si vous le souhaitez, et voyez le résultat{' avant de commander' if COMMANDES_OUVERTES else ' tout de suite'}.</p>
+    {'' if COMMANDES_OUVERTES else f"<p class='suspendu' style='margin:0 0 16px'>{MSG_SUSPENDU}</p>"}<a class='btn' href='#decors'>{'Choisir un décor' if COMMANDES_OUVERTES else 'Découvrir les décors'}</a>
+    <p class='ia-l'>{_eur(paiement.PRIX_HOUSSE)} + livraison ({_eur(paiement.PORT_FR[1])} en France){f' · fabriquée à la commande, {DELAI[0]} à {DELAI[1]} jours ouvrés' if COMMANDES_OUVERTES else ''}</p></div>
   <img src='/static/housses/MD-DRA-001/chambre.webp' alt='Simulation : le décor Dragon protecteur sur la porte d’une chambre d’enfant' width='1360' height='1050' fetchpriority='high'>
 </section>
 <section id='decors'><h2 style='font:400 clamp(26px,3vw,34px)/1.15 var(--titre);margin:0 0 16px'>Les décors</h2><ul class='grille'>{cartes}</ul>
@@ -414,7 +435,7 @@ def galerie():
     ld = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "url": f"/housses-de-porte/{d['slug']}", "name": d["nom"]} for i, d in enumerate(cat)]}
     return _page("Housse de porte personnalisée pour enfant", "Une housse de porte illustrée pour sa chambre, avec son prénom si vous le souhaitez. "
-                 "Aperçu immédiat, fabriquée à la commande.", "/housses-de-porte", corps, ld=ld)
+                 "Aperçu immédiat" + (", fabriquée à la commande." if COMMANDES_OUVERTES else "."), "/housses-de-porte", corps, ld=ld)
 
 
 @bp.get("/housses-de-porte/merci")
@@ -429,6 +450,8 @@ fetch('/api/housses/commande/'+encodeURIComponent(id)+'?session_id='+encodeURICo
 var m=document.getElementById('msgM');if(j.statut==='payee'){m.textContent='Votre paiement est bien reçu. Vous allez recevoir un e-mail de confirmation, puis le lien de suivi dès l’expédition.';
 try{window.mesure&&mesure('purchase',{value:(j.montant||0)/100,currency:'EUR',item_id:'housse'})}catch(e){}}
 else{m.textContent=q.get('test')?'Mode test : aucun paiement réel.':'Le paiement est en cours de confirmation : vous recevrez un e-mail dès qu’il est validé.'}}).catch(function(){})})();</script>"""
+    if not COMMANDES_OUVERTES:
+        script = script.replace("Vous pouvez reprendre votre commande quand vous voulez.", MSG_SUSPENDU)
     r = _page("Merci pour votre commande", "Commande de housse de porte.", "/housses-de-porte/merci", corps, script)
     r.headers["X-Robots-Tag"] = "noindex"
     return r
@@ -446,7 +469,7 @@ def fiche(slug):
     autres = "".join(f"<li><a href='/housses-de-porte/{escape(x['slug'])}'><img src='{escape(x['images']['decor'])}' alt='' width='560' height='1400' loading='lazy'>"
                      f"<b>{escape(x['nom'])}</b></a></li>" for x in cat if x["id"] != d["id"])
     pays = "".join(f"<option value='{k}'>{v}</option>" for k, v in NOMS_PAYS.items() if k in paiement.PAYS_HOUSSE)
-    faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in FAQ)
+    faq = _faq()
     corps = f"""<nav class='ariane' aria-label="Fil d'Ariane"><a href='/'>Accueil</a> › <a href='/housses-de-porte'>Housses de porte</a> › {escape(d['nom'])}</nav>
 <div class='fiche'>
   <div>
@@ -457,7 +480,8 @@ def fiche(slug):
   <div class='ctrl'>
     <span class='kick'>{escape(d['collection'])}</span>
     <h1 style='margin-bottom:8px'>{escape(d['nom'])}</h1>
-    <p class='prix-h'>{_eur(paiement.PRIX_HOUSSE)}</p><p class='prix-s'>+ livraison ({_eur(paiement.PORT_FR[1])} en France) · fabriquée à la commande, livrée en {DELAI[0]} à {DELAI[1]} jours ouvrés</p>
+    <p class='prix-h'>{_eur(paiement.PRIX_HOUSSE)}</p><p class='prix-s'>+ livraison ({_eur(paiement.PORT_FR[1])} en France){f' · fabriquée à la commande, livrée en {DELAI[0]} à {DELAI[1]} jours ouvrés' if COMMANDES_OUVERTES else ''}</p>
+    {'' if COMMANDES_OUVERTES else f"<p class='suspendu' id='suspendu' style='margin:0 0 16px'>{MSG_SUSPENDU}</p>"}
     <p>{escape(d['description'])}</p>
     <ul class='faits'><li>Tissu extensible à bord élastique : elle s'enfile sur la porte, sans colle ni vis</li><li>S'adapte aux portes jusqu'à 85 cm de large (donnée fournisseur)</li><li>Son prénom dans le décor, si vous le souhaitez</li></ul>
     <div id='perso'>
@@ -466,7 +490,7 @@ def fiche(slug):
       <div class='rang'><button type='button' class='puce' id='reprendre' hidden></button><button type='button' class='puce' id='sans'>Garder le décor sans texte</button></div>
       <label class='t'>Couleur du prénom</label><div class='rang' id='couleurs' role='group' aria-label='Couleur du prénom'></div>
     </div>
-    <p class='alerte' id='indispo' hidden>Ce décor ne peut pas recevoir de prénom : il est vendu tel quel.</p>
+    <p class='alerte' id='indispo' hidden>Ce décor ne peut pas recevoir de prénom{' : il est vendu tel quel' if COMMANDES_OUVERTES else ''}.</p>
     <div class='rang' id='cadrages' hidden style='display:none'></div>
     <section class='boite' id='commande' aria-labelledby='cmdT'><h2 id='cmdT'>Commander</h2>
       <label class='t' for='mail'>Votre e-mail</label><input type='email' id='mail' autocomplete='email' placeholder='vous@exemple.fr'>
@@ -494,13 +518,15 @@ def fiche(slug):
 <section class='faq'><h2>Vos questions</h2>{faq}</section>
 <section class='autres'><h2 style='font:400 clamp(24px,3vw,30px)/1.15 var(--titre);margin:10px 0 12px'>Autres décors</h2><ul class='grille'>{autres}</ul>
 <p class='aide' style='margin-top:16px'><a id='retour' href='/creer'>Créer son livre</a> · <a href='/housses-de-porte'>Tous les décors</a></p></section>"""
+    if not COMMANDES_OUVERTES:                      # formulaire retiré de la page (le script ne branche la commande que si #commande existe)
+        corps = re.sub(r"    <section class='boite' id='commande'.*?</section>\n", "", corps, flags=re.S)
     donnees = json.dumps(p, ensure_ascii=False).replace("</", "<\\/")
     script = f"<script>window.HOUSSE = {donnees};</script><script src='/static/housses.js?v=2'></script>"
     import seo
     b = seo.base()
     ld = {"@context": "https://schema.org", "@type": "Product", "name": f"Housse de porte personnalisée « {d['nom']} »", "image": [b + p["images"]["decor"]],
           "description": d["description"], "brand": {"@type": "Brand", "name": "Mon Héros du Mois"},
-          "offers": {"@type": "Offer", "price": f"{paiement.PRIX_HOUSSE / 100:.2f}", "priceCurrency": "EUR", "availability": "https://schema.org/MadeToOrder",
+          "offers": {"@type": "Offer", "price": f"{paiement.PRIX_HOUSSE / 100:.2f}", "priceCurrency": "EUR", "availability": "https://schema.org/" + ("MadeToOrder" if COMMANDES_OUVERTES else "OutOfStock"),
                      "url": f"{b}/housses-de-porte/{d['slug']}"}}
     return _page(f"Housse de porte {d['nom']} personnalisée", f"{d['description']} Avec son prénom si vous le souhaitez. {_eur(paiement.PRIX_HOUSSE)}.",
                  f"/housses-de-porte/{d['slug']}", corps, script, image=p["images"]["chambre"], ld=ld)

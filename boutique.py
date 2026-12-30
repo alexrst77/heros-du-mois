@@ -253,6 +253,9 @@ def noter_idem(cle, oid):
 @bp.post("/api/commandes")
 def order_create():
     data = request.get_json(force=True, silent=True) or {}
+    import housses
+    if not housses.COMMANDES_OUVERTES and isinstance(data, dict) and isinstance(data.get("commande"), dict) and data["commande"].get("formule") == "housse":
+        return housses.refus_suspendu()           # housses suspendues : refus aussi par la commande générale, avant toute écriture
     deja, url_deja, cle_idem = commande_en_double(data)
     if deja:
         log(f"commande {deja} : panier renvoyé en double, paiement existant réutilisé")

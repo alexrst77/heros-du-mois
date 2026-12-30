@@ -544,6 +544,9 @@ def reprendre(oid):
     o = db.get(oid) or abort(404)
     if o["statut"] != "attente_paiement":
         return redirect(f"/creer?commande={oid}")
+    import housses
+    if o["formule"] == "housse" and not housses.COMMANDES_OUVERTES:      # housses suspendues : pas de nouveau paiement, commande laissée telle quelle
+        return redirect("/housses-de-porte")
     if not paiement.configured():
         return redirect("/creer")
     try:

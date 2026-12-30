@@ -453,4 +453,36 @@ cf_ = c.get("/confidentialite").get_data(as_text=True)
 ok("Avant votre accord, ou si vous refusez, rien de cela n'est enregistré" in cf_ and "améliorer le site : intérêt légitime" not in cf_ and 'id="cookies"' in cf_, "confidentialité : texte à jour")
 ok(all("mesureChoix" in c.get(u).get_data(as_text=True) for u in ("/", "/creer", "/creer/autres-creations", "/compte", "/tarifs", "/housses-de-porte", "/cgv", "/confidentialite")), "lien « Cookies » sur toutes les pages")
 
+# housses de porte : nouvelles commandes suspendues (30/12/2026), catalogue conservé, autres ventes intactes
+import housses as HO_
+nb_ = lambda: db._db().execute("select count(*) from commandes").fetchone()[0]
+adr_ = {"nom": "Test Fictif", "adresse1": "1 rue du Test", "code_postal": "75001", "ville": "Paris", "pays": "FR", "telephone": "0600000000"}
+cat_ = HO_.catalogue()["decors"]; g_ = c.get("/housses-de-porte").get_data(as_text=True)
+ok(len(cat_) == 6 and all(f"/housses-de-porte/{x['slug']}" in g_ for x in cat_) and HO_.MSG_SUSPENDU in g_ and "29,90 €" in g_, "housses : galerie, 6 décors, prix et message de suspension")
+fs_ = [c.get(f"/housses-de-porte/{x['slug']}") for x in cat_]; ft_ = [f.get_data(as_text=True) for f in fs_]
+ok(all(f.status_code == 200 for f in fs_) and all(HO_.MSG_SUSPENDU in t and "29,90 €" in t and "id='nom'" in t for t in ft_), "housses : 6 fiches accessibles, prix et aperçu du prénom gardés")
+ok(not any(x in t for t in ft_ + [g_] for x in ("id='payer'", "id='commande'", "MadeToOrder", "jours ouvrés")), "housses : ni formulaire, ni bouton de paiement, ni délai annoncé")
+hc_ = {"decor": cat_[0]["id"], "prenom": "", "couleur": "conseil", "email": "test@example.com", "cgv": True, "adresse": adr_}
+api_, conf_, appels_ = paiement._api, paiement.configured, []
+def faux_(*a, **k): appels_.append(a); return {"id": "cs_test_x", "url": "https://exemple.invalid/x", "status": "open"}
+paiement._api, paiement.configured = faux_, lambda: True
+import commandes as db
+ho_ = "abcdef012345"; db.create(id=ho_, formule="housse", email="test@example.com", adresse=adr_, statut="attente_paiement", montant=paiement.total("housse", "FR"), origine=ho_, numero=1, titre="Housse fictive")
+(B.STORE / ho_).mkdir(parents=True, exist_ok=True); (B.STORE / ho_ / "livre.json").write_text(json.dumps({"form": {"prenom": "", "formule": "housse", "housse": {"decor": cat_[0]["id"], "nom_decor": cat_[0]["nom"], "prenom": "", "couleur": "conseil", "couleur_hex": None}}, "guides": {}, "apercus": {}, "lignes": []}), encoding="utf-8")
+import suivi as SU_
+n_ = nb_(); r1_ = c.post("/api/housses/commande", json=hc_); r2_ = c.post("/api/commandes", json={"commande": {"formule": "housse", "email": "test@example.com", "cgv": True, "adresse": adr_}})
+r3_ = c.get(f"/reprendre/{ho_}?j={SU_.jeton(ho_)}")
+ok(r1_.status_code == r2_.status_code == 409 and r1_.get_json()["erreur"] == HO_.MSG_SUSPENDU and r2_.get_json()["suspendu"], "housses : commande refusée par les deux adresses du serveur")
+ok(r3_.status_code == 302 and r3_.location.endswith("/housses-de-porte"), "housses : pas de paiement rouvert depuis un lien de reprise")
+ok(nb_() == n_ and not appels_ and db.get(ho_)["statut"] == "attente_paiement", "housses : aucune commande créée, aucun appel Stripe, commande existante inchangée")
+HO_.COMMANDES_OUVERTES = True; r4_ = c.post("/api/housses/commande", json=hc_); f4_ = c.get(f"/housses-de-porte/{cat_[0]['slug']}").get_data(as_text=True); HO_.COMMANDES_OUVERTES = False
+ok(r4_.status_code == 200 and len(appels_) == 1 and "id='payer'" in f4_ and HO_.MSG_SUSPENDU not in f4_, "housses : suspension réversible (Stripe simulé)")
+paiement._api, paiement.configured = api_, conf_
+B.confirm_paid(ho_)
+for _ in range(50):
+    if db.get(ho_)["statut"] == "housse_a_commander": break
+    time.sleep(.2)
+ok(db.get(ho_)["statut"] == "housse_a_commander" and c.get(f"/api/housses/commande/{ho_}").get_json()["statut"] == "payee", "housses : une commande existante payée suit son cours")
+ok("Commandes temporairement suspendues" in c.get("/tarifs").get_data(as_text=True), "tarifs : suspension indiquée, prix gardé")
+
 print("\nÉCHECS :", FAILS if FAILS else "aucun"); sys.exit(1 if FAILS else 0)
